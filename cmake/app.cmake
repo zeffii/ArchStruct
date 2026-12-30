@@ -52,14 +52,14 @@ add_custom_target(build_info
   BYPRODUCTS ${CMAKE_BINARY_DIR}/generated/build_info.h
   COMMENT "Build date and commit")
 
-add_executable(plinth
+add_executable(archstruct
   src/app/main.cpp src/app/app.cpp src/app/buildup_editor.cpp src/app/canvas.cpp src/app/depth_strip.cpp src/app/menu_and_toolbar.cpp
   src/app/plan_panel.cpp src/app/project_tree.cpp src/app/properties.cpp src/app/section_panel.cpp src/app/theme.cpp src/app/view3d.cpp
   src/app/wall_tool.cpp)
-add_dependencies(plinth build_info)
-target_include_directories(plinth PRIVATE ${CMAKE_BINARY_DIR}/generated)
-target_link_libraries(plinth PRIVATE core imgui)
-target_compile_options(plinth PRIVATE ${OUR_WARNINGS})
+add_dependencies(archstruct build_info)
+target_include_directories(archstruct PRIVATE ${CMAKE_BINARY_DIR}/generated)
+target_link_libraries(archstruct PRIVATE core imgui)
+target_compile_options(archstruct PRIVATE ${OUR_WARNINGS})
 if(WIN32)
-  set_target_properties(plinth PROPERTIES WIN32_EXECUTABLE ON)   # no console window; SDL supplies WinMain
+  set_target_properties(archstruct PROPERTIES WIN32_EXECUTABLE ON)   # no console window; SDL supplies WinMain
 endif()

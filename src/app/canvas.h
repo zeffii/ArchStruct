@@ -4,7 +4,7 @@
 #include "core/drawing.h"
 #include "imgui.h"
 
-namespace plinth {
+namespace archstruct {
 
 inline ImU32 toImU32(Colour c, int alpha = 255) { return IM_COL32(c.r, c.g, c.b, alpha); }
 
@@ -36,4 +36,4 @@ void drawPrepared(ImDrawList* list, const Canvas& canvas, const PreparedDrawing&
 void drawRegionOutline(ImDrawList* list, const Canvas& canvas, const Region& r, ImU32 colour, float thickness);
 bool boundsOf(const PreparedDrawing& d, Vec2& low, Vec2& high);
 
-}  // namespace plinth
+}  // namespace archstruct

@@ -2,7 +2,7 @@
 #include "app/theme.h"
 #include <algorithm>
 
-namespace plinth {
+namespace archstruct {
 
 void Canvas::fit(Vec2 low, Vec2 high, double margin) {
   centre = (low + high) * 0.5;
@@ -145,4 +145,4 @@ bool boundsOf(const PreparedDrawing& d, Vec2& low, Vec2& high) {
   return low.x <= high.x;
 }
 
-}  // namespace plinth
+}  // namespace archstruct

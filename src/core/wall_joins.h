@@ -12,7 +12,7 @@
 #pragma once
 #include "core/model.h"
 
-namespace plinth {
+namespace archstruct {
 
 struct LayerRun { Id wall = kNone; int layer = 0; Region region; };   // region is seen from above
 
@@ -26,4 +26,4 @@ WallPlan joinWalls(const Model& m);
 // The band a stretch of wall covers, face to face (openings are cut with this).
 Region wallStretch(const Model& m, const Wall& w, double from, double to);
 
-}  // namespace plinth
+}  // namespace archstruct

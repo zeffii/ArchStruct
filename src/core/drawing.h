@@ -3,7 +3,7 @@
 #pragma once
 #include "core/solids.h"
 
-namespace plinth {
+namespace archstruct {
 
 enum class Dash { Solid, Dashed };
 struct LineStyle { double weight = 0.18; Dash dash = Dash::Solid; Colour colour{30, 30, 30}; };   // weight 0: no line
@@ -31,4 +31,4 @@ struct HatchFamily { double angle, spacing, shift; std::vector<double> dashes; }
 const std::vector<HatchFamily>& familiesOf(Hatch h);
 void addHatchLines(const Region& region, const HatchFamily& family, double scale, std::vector<std::pair<Vec2, Vec2>>& out);
 
-}  // namespace plinth
+}  // namespace archstruct

@@ -1,6 +1,6 @@
-# Plinth
+# ArchStruct
 
-A building modeller and drafting tool in C++, SDL3 and Dear ImGui. "Plinth" is a working name.
+A building modeller and drafting tool in C++, SDL3 and Dear ImGui.
 
 Double-click `build3.bat` to build and run it on Windows. See [docs/BUILDING.md](docs/BUILDING.md).
 

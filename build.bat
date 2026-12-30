@@ -1,5 +1,5 @@
 @echo off
-rem One-click build of Plinth (Release). Double-click it, or run "build.bat run" to start plinth afterwards ("build.bat ask": asks; "build.bat nopause": no pause at the end, for build3.bat).
+rem One-click build of ArchStruct (Release). Double-click it, or run "build.bat run" to start archstruct afterwards ("build.bat ask": asks; "build.bat nopause": no pause at the end, for build3.bat).
 rem Needs Visual Studio 2022 or its Build Tools with "Desktop development with C++" (see docs\BUILDING.md).
 setlocal
 cd /d "%~dp0"
@@ -26,14 +26,14 @@ echo === Building (Release) ===
 cmake --build build --config Release --parallel %NUMBER_OF_PROCESSORS%
 if errorlevel 1 goto failed
 
-set "APP=build\Release\plinth.exe"
-if not exist "%APP%" set "APP=build\plinth.exe"
+set "APP=build\Release\archstruct.exe"
+if not exist "%APP%" set "APP=build\archstruct.exe"
 echo.
 echo === Built: %APP% ===
 if /i "%~1"=="run" start "" "%APP%"
 if /i "%~1"=="run" exit /b 0
 if /i not "%~1"=="ask" goto done
-choice /c RQ /n /m "Press R to run plinth, or Q to close: "
+choice /c RQ /n /m "Press R to run archstruct, or Q to close: "
 if errorlevel 2 exit /b 0
 start "" "%APP%"
 exit /b 0

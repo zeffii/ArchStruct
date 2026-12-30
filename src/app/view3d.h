@@ -5,7 +5,7 @@
 #include <SDL3/SDL_gpu.h>
 #include <limits>
 
-namespace plinth {
+namespace archstruct {
 
 class View3D {
  public:
@@ -45,4 +45,4 @@ class View3D {
   float yaw_ = -2.15f, pitch_ = 0.5f, distance_ = 20, target_[3] = {0, 0, 0};   // metres and radians
 };
 
-}  // namespace plinth
+}  // namespace archstruct

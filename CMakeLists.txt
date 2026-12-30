@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(plinth VERSION 0.1.0 LANGUAGES C CXX)
+project(archstruct VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -38,10 +38,10 @@ target_link_libraries(core PUBLIC clipper)
 target_compile_options(core PRIVATE ${OUR_WARNINGS})
 
 enable_testing()
-add_executable(plinth-tests tests/main.cpp)
-target_link_libraries(plinth-tests PRIVATE core)
-target_compile_options(plinth-tests PRIVATE ${OUR_WARNINGS})
-add_test(NAME core COMMAND plinth-tests)
+add_executable(archstruct-tests tests/main.cpp)
+target_link_libraries(archstruct-tests PRIVATE core)
+target_compile_options(archstruct-tests PRIVATE ${OUR_WARNINGS})
+add_test(NAME core COMMAND archstruct-tests)
 
 option(APP "Build the window" ON)
 if(APP)

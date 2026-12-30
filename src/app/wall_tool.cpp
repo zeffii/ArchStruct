@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <numbers>
 
-namespace plinth {
+namespace archstruct {
 
 // To a wall's end, then a wall's setting-out line, then square to the last point, then a 50 mm grid.
 Vec2 snapped(const App& app, const PlanView& plan, const Canvas& c, Vec2 at, const Vec2* from, Id ignore) {
@@ -92,4 +92,4 @@ void updateWallTool(App& app, const PlanView& plan, const Canvas& c, bool hovere
   t.start = at;
 }
 
-}  // namespace plinth
+}  // namespace archstruct

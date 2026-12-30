@@ -15,7 +15,7 @@ Without the scripts:
 
     cmake -S . -B build
     cmake --build build --config Release --parallel
-    build\Release\plinth-tests.exe
+    build\Release\archstruct-tests.exe
 
 `-DAPP=OFF` builds only the core and its tests, with no window.
 

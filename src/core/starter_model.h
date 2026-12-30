@@ -2,8 +2,8 @@
 #pragma once
 #include "core/model.h"
 
-namespace plinth {
+namespace archstruct {
 Model emptyProject();
 Model demoHouse();   // emptyProject plus a small two-storey house
 Id buildupNamed(const Model& m, const std::string& name);
-}  // namespace plinth
+}  // namespace archstruct

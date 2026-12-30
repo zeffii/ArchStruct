@@ -4,7 +4,7 @@
 #include <limits>
 #include "imgui_internal.h"   // for laying the panels out the first time (DockBuilder)
 
-namespace plinth {
+namespace archstruct {
 
 App::App() : history(demoHouse()) {
   currentPlan = model().plans.front().id;
@@ -156,4 +156,4 @@ void drawView3dWindow(App& app) {
   ImGui::End();
 }
 
-}  // namespace plinth
+}  // namespace archstruct

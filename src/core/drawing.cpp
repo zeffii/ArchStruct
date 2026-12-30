@@ -3,7 +3,7 @@
 #include <map>
 #include <numbers>
 
-namespace plinth {
+namespace archstruct {
 namespace {
 
 constexpr LineStyle kBelow{0.25}, kBeyond{0.13, Dash::Solid, {130, 130, 130}}, kOverhead{0.18, Dash::Dashed, {90, 90, 90}};
@@ -135,4 +135,4 @@ void addHatchLines(const Region& region, const HatchFamily& family, double scale
   }
 }
 
-}  // namespace plinth
+}  // namespace archstruct

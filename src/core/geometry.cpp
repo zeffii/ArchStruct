@@ -1,7 +1,7 @@
 #include "core/geometry.h"
 #include <algorithm>
 
-namespace plinth {
+namespace archstruct {
 using namespace Clipper2Lib;
 static constexpr int kDecimals = 3;   // Clipper works on a 1/1000 mm grid
 
@@ -94,4 +94,4 @@ std::vector<Interval> stretchesInside(const Region& r, const Line& line) {
   return stretches;
 }
 
-}  // namespace plinth
+}  // namespace archstruct

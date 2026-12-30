@@ -1,5 +1,5 @@
 build/
 build-*/
 .vs/
-plinth.ini
+archstruct.ini
 CMakeSettings.json

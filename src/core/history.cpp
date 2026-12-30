@@ -1,6 +1,6 @@
 #include "core/history.h"
 
-namespace plinth {
+namespace archstruct {
 
 void History::edit(const std::string& name, const std::function<void(Model&)>& change) {
   if (dragging()) finishDrag();
@@ -48,4 +48,4 @@ void History::redo() {
   ++version_;
 }
 
-}  // namespace plinth
+}  // namespace archstruct

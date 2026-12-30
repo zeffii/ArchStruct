@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <algorithm>
 
-namespace plinth {
+namespace archstruct {
 namespace {
 
 // A short piece of wall, or a slab, made of just this buildup, drawn by the same code as the real drawings.
@@ -208,4 +208,4 @@ void drawBuildupEditor(App& app) {
   if (!open) app.editedBuildup = kNone;
 }
 
-}  // namespace plinth
+}  // namespace archstruct

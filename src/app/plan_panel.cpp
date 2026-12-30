@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <algorithm>
 
-namespace plinth {
+namespace archstruct {
 namespace {
 
 // The top-most thing under the pointer that this plan shows. Openings win over walls, and walls over floors.
@@ -257,4 +257,4 @@ void drawPlanWindow(App& app, const PlanView& plan) {
   ImGui::End();
 }
 
-}  // namespace plinth
+}  // namespace archstruct

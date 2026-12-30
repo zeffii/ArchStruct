@@ -7,7 +7,7 @@
 #include <map>
 #include <string>
 
-namespace plinth {
+namespace archstruct {
 
 enum class Tool { Select, Wall, Window, Door };
 
@@ -76,4 +76,4 @@ std::string windowName(const SectionView& s);
 // A number box that makes one named undo step when you leave it. Returns true with the new value then.
 bool numberBox(const char* label, double& value, const char* format = "%.0f");
 
-}  // namespace plinth
+}  // namespace archstruct

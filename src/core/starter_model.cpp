@@ -1,6 +1,6 @@
 #include "core/starter_model.h"
 
-namespace plinth {
+namespace archstruct {
 
 Id buildupNamed(const Model& m, const std::string& name) {
   for (const Buildup& b : m.buildups)
@@ -114,4 +114,4 @@ Model demoHouse() {
   return m;
 }
 
-}  // namespace plinth
+}  // namespace archstruct

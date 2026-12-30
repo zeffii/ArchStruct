@@ -3,7 +3,7 @@
 #pragma once
 #include "core/wall_joins.h"
 
-namespace plinth {
+namespace archstruct {
 
 struct Solid {
   Id element = kNone;     // the wall, slab or opening it belongs to
@@ -20,4 +20,4 @@ struct Building {
 
 Building buildSolids(const Model& m);
 
-}  // namespace plinth
+}  // namespace archstruct

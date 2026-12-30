@@ -1,7 +1,7 @@
 #include "core/model.h"
 #include <algorithm>
 
-namespace plinth {
+namespace archstruct {
 
 const char* nameOf(Function f) {
   constexpr const char* names[] = {"Structure", "Insulation", "Cavity", "Membrane", "Board", "Finish"};
@@ -64,4 +64,4 @@ void removeElement(Model& m, Id element) {
   std::erase_if(m.slabs, [&](const Slab& s) { return s.id == element; });
 }
 
-}  // namespace plinth
+}  // namespace archstruct

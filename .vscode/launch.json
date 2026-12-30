@@ -2,17 +2,17 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "plinth",
+      "name": "archstruct",
       "type": "cppvsdbg",
       "request": "launch",
-      "program": "${command:cmake.buildDirectory}/${command:cmake.buildType}/plinth.exe",
+      "program": "${command:cmake.buildDirectory}/${command:cmake.buildType}/archstruct.exe",
       "cwd": "${workspaceFolder}"
     },
     {
-      "name": "plinth-tests",
+      "name": "archstruct-tests",
       "type": "cppvsdbg",
       "request": "launch",
-      "program": "${command:cmake.buildDirectory}/${command:cmake.buildType}/plinth-tests.exe",
+      "program": "${command:cmake.buildDirectory}/${command:cmake.buildType}/archstruct-tests.exe",
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
     }

@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace plinth {
+namespace archstruct {
 
 using Id = int;
 constexpr Id kNone = 0;
@@ -110,4 +110,4 @@ std::string labelOf(const Model& m, Id element);
 
 void removeElement(Model& m, Id element);   // a wall takes its openings with it
 
-}  // namespace plinth
+}  // namespace archstruct

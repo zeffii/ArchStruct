@@ -1,6 +1,6 @@
 #include "app/app.h"
 
-namespace plinth {
+namespace archstruct {
 
 static bool leaf(const char* label, bool chosen) {
   ImGui::TreeNodeEx(label, ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen | ImGuiTreeNodeFlags_SpanAvailWidth | (chosen ? ImGuiTreeNodeFlags_Selected : 0));
@@ -49,4 +49,4 @@ void drawProjectTree(App& app) {
   ImGui::End();
 }
 
-}  // namespace plinth
+}  // namespace archstruct

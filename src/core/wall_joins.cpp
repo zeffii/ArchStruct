@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace plinth {
+namespace archstruct {
 namespace {
 
 constexpr double kSamePoint = 1.0;   // ends this close (mm) meet
@@ -237,4 +237,4 @@ Region wallStretch(const Model& m, const Wall& w, double from, double to) {
   return polygon({a + g.left * (g.lo - past), b + g.left * (g.lo - past), b + g.left * (g.hi + past), a + g.left * (g.hi + past)});
 }
 
-}  // namespace plinth
+}  // namespace archstruct

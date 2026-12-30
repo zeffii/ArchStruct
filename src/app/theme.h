@@ -3,7 +3,7 @@
 #include "core/model.h"
 #include "imgui.h"
 
-namespace plinth::theme {
+namespace archstruct::theme {
 
 constexpr Colour kPaperColour{238, 236, 229};   // drawings sit on this rather than on pure white
 constexpr ImU32 kPaper = IM_COL32(238, 236, 229, 255);
@@ -16,4 +16,4 @@ constexpr ImU32 kRangeColours[] = {IM_COL32(40, 110, 180, 255), IM_COL32(200, 60
 
 void apply(float scale);
 
-}  // namespace plinth::theme
+}  // namespace archstruct::theme

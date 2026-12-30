@@ -2,7 +2,7 @@
 #include "core/model.h"
 #include <cstdio>
 
-namespace plinth {
+namespace archstruct {
 
 const char* nameOf(RangeLine l) {
   constexpr const char* names[] = {"Top", "Cut", "Bottom", "Depth"};
@@ -58,4 +58,4 @@ Explanation explain(const Model& m, const ViewRange& r, double bottom, double to
   return e;
 }
 
-}  // namespace plinth
+}  // namespace archstruct

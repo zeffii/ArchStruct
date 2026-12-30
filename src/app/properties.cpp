@@ -3,7 +3,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace plinth {
+namespace archstruct {
 namespace {
 
 // Label on the left, box on the right.
@@ -148,4 +148,4 @@ void drawProperties(App& app) {
   ImGui::End();
 }
 
-}  // namespace plinth
+}  // namespace archstruct

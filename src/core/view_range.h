@@ -12,7 +12,7 @@
 #pragma once
 #include <string>
 
-namespace plinth {
+namespace archstruct {
 struct Model;
 
 struct RangeHeight { int level = 0; double offset = 0; };
@@ -36,4 +36,4 @@ Zone zoneOf(const Model& m, const ViewRange& r, double bottom, double top);
 struct Explanation { Zone zone = Zone::Hidden; std::string reason; bool fixable = false; RangeLine line = RangeLine::Top; double height = 0; };
 Explanation explain(const Model& m, const ViewRange& r, double bottom, double top);
 
-}  // namespace plinth
+}  // namespace archstruct

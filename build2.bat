@@ -1,5 +1,5 @@
 @echo off
-rem Pull, then build (build.bat), then ask whether to run it. "build2.bat run" starts plinth without asking.
+rem Pull, then build (build.bat), then ask whether to run it. "build2.bat run" starts archstruct without asking.
 setlocal
 cd /d "%~dp0"
 call :pull

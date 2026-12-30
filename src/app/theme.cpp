@@ -1,7 +1,7 @@
 #include "app/theme.h"
 #include <cstdio>
 
-namespace plinth::theme {
+namespace archstruct::theme {
 
 static bool exists(const char* path) {
   std::FILE* f = std::fopen(path, "rb");
@@ -67,4 +67,4 @@ void apply(float scale) {
   ImGui::GetIO().Fonts->AddFontDefaultVector();
 }
 
-}  // namespace plinth::theme
+}  // namespace archstruct::theme

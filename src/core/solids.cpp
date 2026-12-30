@@ -3,7 +3,7 @@
 #include <map>
 #include <set>
 
-namespace plinth {
+namespace archstruct {
 namespace {
 
 // Members across a band: one at each end of the run and one at every spacing.
@@ -149,4 +149,4 @@ Building buildSolids(const Model& m) {
   return b;
 }
 
-}  // namespace plinth
+}  // namespace archstruct

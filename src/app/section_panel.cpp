@@ -3,7 +3,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace plinth {
+namespace archstruct {
 
 void drawSectionWindow(App& app, const SectionView& section) {
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
@@ -37,4 +37,4 @@ void drawSectionWindow(App& app, const SectionView& section) {
   ImGui::End();
 }
 
-}  // namespace plinth
+}  // namespace archstruct

@@ -8,7 +8,7 @@
 #include <map>
 #include <set>
 
-namespace plinth {
+namespace archstruct {
 namespace {
 
 using Matrix = std::array<float, 16>;   // columns first, as the shader reads it
@@ -301,4 +301,4 @@ void View3D::render(SDL_GPUCommandBuffer* commands) {
   SDL_EndGPURenderPass(pass);
 }
 
-}  // namespace plinth
+}  // namespace archstruct

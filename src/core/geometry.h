@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 
-namespace plinth {
+namespace archstruct {
 
 struct Vec2 {
   double x = 0, y = 0;
@@ -42,4 +42,4 @@ std::vector<Vec2> trianglesOf(const Region& r);
 // The stretches of `line` that lie inside the region, as distances along the line from its point.
 std::vector<Interval> stretchesInside(const Region& r, const Line& line);
 
-}  // namespace plinth
+}  // namespace archstruct

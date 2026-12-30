@@ -3,7 +3,7 @@
 #include "core/model.h"
 #include <functional>
 
-namespace plinth {
+namespace archstruct {
 
 class History {
  public:
@@ -36,4 +36,4 @@ class History {
   int version_ = 1;
 };
 
-}  // namespace plinth
+}  // namespace archstruct

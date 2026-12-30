@@ -8,7 +8,7 @@
 #include <algorithm>
 
 static int failed(const char* what) {
-  SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Plinth could not start", (std::string(what) + "\n" + SDL_GetError()).c_str(), nullptr);
+  SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "ArchStruct could not start", (std::string(what) + "\n" + SDL_GetError()).c_str(), nullptr);
   return 1;
 }
 
@@ -17,7 +17,7 @@ int main(int, char**) {
   const float scale = std::max(1.0f, SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay()));
   SDL_Rect screen{0, 0, 1600, 950};
   SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &screen);
-  SDL_Window* window = SDL_CreateWindow("Plinth", std::min(static_cast<int>(1600 * scale), screen.w), std::min(static_cast<int>(950 * scale), screen.h),
+  SDL_Window* window = SDL_CreateWindow("ArchStruct", std::min(static_cast<int>(1600 * scale), screen.w), std::min(static_cast<int>(950 * scale), screen.h),
                                         SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
   if (!window) return failed("No window.");
   SDL_GPUDevice* device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, false, nullptr);   // Vulkan
@@ -28,8 +28,8 @@ int main(int, char**) {
   ImGuiIO& io = ImGui::GetIO();
   io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
   io.ConfigWindowsMoveFromTitleBarOnly = true;
-  io.IniFilename = "plinth.ini";
-  plinth::theme::apply(scale);
+  io.IniFilename = "archstruct.ini";
+  archstruct::theme::apply(scale);
   ImGui_ImplSDL3_InitForSDLGPU(window);
   ImGui_ImplSDLGPU3_InitInfo info;
   info.Device = device;
@@ -38,7 +38,7 @@ int main(int, char**) {
 
   int result = 0;
   {
-    plinth::App app;
+    archstruct::App app;
     if (!app.view3d.create(device)) result = failed("The 3D view could not be set up.");
     int framesToDraw = 5;
     while (!app.quit && !result) {
@@ -59,7 +59,7 @@ int main(int, char**) {
       ImGui_ImplSDLGPU3_NewFrame();
       ImGui_ImplSDL3_NewFrame();
       ImGui::NewFrame();
-      plinth::drawApp(app);
+      archstruct::drawApp(app);
       ImGui::Render();
 
       SDL_GPUCommandBuffer* commands = SDL_AcquireGPUCommandBuffer(device);

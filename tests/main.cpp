@@ -4,7 +4,7 @@
 #include "core/starter_model.h"
 #include <cstdio>
 
-using namespace plinth;
+using namespace archstruct;
 static int failures = 0, checks = 0;
 #define CHECK(x) do { ++checks; if (!(x)) { ++failures; std::printf("FAILED %s:%d  %s\n", __FILE__, __LINE__, #x); } } while (0)
 static bool near(double a, double b, double tolerance = 0.5) { return std::abs(a - b) <= tolerance; }

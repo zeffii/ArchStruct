@@ -6,7 +6,7 @@
 #include <cstdio>
 #include <algorithm>
 
-namespace plinth {
+namespace archstruct {
 namespace {
 
 Line planeOf(const StripState& s) { return s.alongX ? Line{{0, s.position}, {1, 0}} : Line{{s.position, 0}, {0, 1}}; }
@@ -177,4 +177,4 @@ void drawDepthStrip(App& app, const PlanView& plan, PlanState& state, ImVec2 siz
   ImGui::EndChild();
 }
 
-}  // namespace plinth
+}  // namespace archstruct

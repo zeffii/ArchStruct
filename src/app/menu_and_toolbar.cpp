@@ -3,7 +3,7 @@
 #include "build_info.h"
 #include "imgui_internal.h"   // for the side bars (toolbar and status bar)
 
-namespace plinth {
+namespace archstruct {
 
 void drawMenuBar(App& app) {
   if (!ImGui::BeginMainMenuBar()) return;
@@ -181,4 +181,4 @@ void drawStatusBar(App& app) {
   ImGui::PopStyleVar();
 }
 
-}  // namespace plinth
+}  // namespace archstruct
