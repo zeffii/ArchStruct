@@ -1,0 +1,22 @@
+# Writes build_info.h (the build's date and commit) on every build, touching the file only when the text changes.
+string(TIMESTAMP date "%Y-%m-%d")
+set(hash "nogit")
+find_package(Git QUIET)
+if(GIT_FOUND)
+  execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --short HEAD WORKING_DIRECTORY "${SOURCE}"
+                  OUTPUT_VARIABLE found OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE failed ERROR_QUIET)
+  if(NOT failed AND found)
+    set(hash "${found}")
+    execute_process(COMMAND "${GIT_EXECUTABLE}" diff --quiet HEAD WORKING_DIRECTORY "${SOURCE}" RESULT_VARIABLE dirty ERROR_QUIET)
+    if(dirty)
+      set(hash "${hash}+")   # built with changes that are not committed
+    endif()
+  endif()
+endif()
+set(text "#pragma once\n// Written by cmake/build_info.cmake on every build.\n#define BUILD_DATE \"${date}\"\n#define BUILD_HASH \"${hash}\"\n")
+if(EXISTS "${OUT}")
+  file(READ "${OUT}" old)
+endif()
+if(NOT old STREQUAL text)
+  file(WRITE "${OUT}" "${text}")
+endif()

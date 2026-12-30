@@ -1,0 +1,79 @@
+// Everything the window knows: the model with its undo history, the selection, the tool in hand, and what each view is
+// looking at. Each panel is a function that takes the App; see the matching .cpp file.
+#pragma once
+#include "app/canvas.h"
+#include "app/view3d.h"
+#include "core/history.h"
+#include <map>
+#include <string>
+
+namespace plinth {
+
+enum class Tool { Select, Wall, Window, Door };
+
+// Where a plan's depth strip cuts the building: an upright plane along x or along y.
+struct StripState {
+  bool alongX = false;
+  double position = 0;
+  Canvas canvas;
+  int dragged = -1;                 // the RangeLine being dragged
+};
+
+struct PlanState { Canvas canvas; StripState strip; PreparedDrawing drawing; int version = 0; };
+struct SectionState { Canvas canvas; PreparedDrawing drawing; int version = 0; };
+
+struct WallToolState { bool drawing = false; Vec2 start; Id buildup = kNone; bool flipped = false; };
+
+struct App {
+  App();
+
+  History history;
+  Id selected = kNone;
+  Tool tool = Tool::Select;
+  WallToolState wallTool;
+  Id currentPlan = kNone;           // the plan last looked at: Properties explains visibility for it
+  bool thinLines = false, showStrip = true, clip3dAtCut = false;
+  Id editedBuildup = kNone;         // open in the buildup editor
+  std::map<Id, PlanState> plans;
+  std::map<Id, SectionState> sections;
+  View3D view3d;
+  bool view3dOpen = true;
+  std::string hint, focusWindow;
+  Vec2 cursor; bool cursorValid = false;
+  bool quit = false, resetLayout = false;
+
+  const Model& model() const { return history.model(); }
+  const Building& building();       // rebuilt when the model has changed
+  void setTool(Tool t);
+  void select(Id element) { selected = element; }
+  void deleteSelected();
+
+ private:
+  Building building_;
+  int buildingVersion_ = 0;
+};
+
+// Panels, drawn every frame.
+void drawApp(App& app);
+void drawMenuBar(App& app);
+void drawToolbar(App& app);
+void drawStatusBar(App& app);
+void drawProjectTree(App& app);
+void drawProperties(App& app);
+void drawPlanWindow(App& app, const PlanView& plan);
+void drawDepthStrip(App& app, const PlanView& plan, PlanState& state, ImVec2 size);
+void drawSectionWindow(App& app, const SectionView& section);
+void drawView3dWindow(App& app);
+void drawBuildupEditor(App& app);
+
+// The wall tool, used by the plan. Returns true while it owns the mouse.
+void updateWallTool(App& app, const PlanView& plan, const Canvas& canvas, bool hovered);
+Vec2 snapped(const App& app, const PlanView& plan, const Canvas& canvas, Vec2 at, const Vec2* from, Id ignore);
+
+std::string windowName(const PlanView& p);
+std::string windowName(const SectionView& s);
+
+// A number box that makes one named undo step when you leave it. Returns true with the new value then.
+bool numberBox(const char* label, double& value, const char* format = "%.0f");
+
+}  // namespace plinth
