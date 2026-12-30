@@ -149,6 +149,7 @@ void drawBuildupEditor(App& app) {
       app.history.edit("Duplicate buildup", [&](Model& m) {
         Buildup copy = b;
         copy.id = m.newId();
+        copy.guid.clear();
         copy.name += " copy";
         m.buildups.push_back(copy);
       });

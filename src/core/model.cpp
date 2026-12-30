@@ -1,5 +1,6 @@
 #include "core/model.h"
 #include <algorithm>
+#include <random>
 
 namespace archstruct {
 
@@ -10,6 +11,13 @@ const char* nameOf(Function f) {
 int usualPriority(Function f) {
   constexpr int priorities[] = {90, 50, 10, 60, 40, 20};
   return priorities[static_cast<int>(f)];
+}
+
+std::string newSession() {
+  std::random_device random;
+  std::string s;
+  for (int i = 0; i < 4; ++i) s += std::to_string(random()) + "-";
+  return s;
 }
 
 double Buildup::thickness() const {

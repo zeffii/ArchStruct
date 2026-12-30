@@ -12,7 +12,7 @@ static int failed(const char* what) {
   return 1;
 }
 
-int main(int, char**) {
+int main(int count, char** arguments) {
   if (!SDL_Init(SDL_INIT_VIDEO)) return failed("No video.");
   const float scale = std::max(1.0f, SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay()));
   SDL_Rect screen{0, 0, 1600, 950};
@@ -38,7 +38,8 @@ int main(int, char**) {
 
   int result = 0;
   {
-    archstruct::App app;
+    archstruct::App app(window);
+    if (count > 1) app.files.openPath(app, arguments[1]);   // "Open with" in Explorer
     if (!app.view3d.create(device)) result = failed("The 3D view could not be set up.");
     int framesToDraw = 5;
     while (!app.quit && !result) {
@@ -47,7 +48,8 @@ int main(int, char**) {
       if (!got && framesToDraw <= 0) framesToDraw = 1;   // now and then anyway, for the blinking caret
       for (; got; got = SDL_PollEvent(&event)) {
         ImGui_ImplSDL3_ProcessEvent(&event);
-        if (event.type == SDL_EVENT_QUIT) app.quit = true;
+        if (event.type == SDL_EVENT_QUIT) app.files.quit(app);
+        if (event.type == SDL_EVENT_DROP_FILE) app.files.openPath(app, event.drop.data);
         framesToDraw = 4;   // ImGui needs a few frames to settle after a change
       }
       if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED) {

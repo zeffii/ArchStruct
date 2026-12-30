@@ -33,6 +33,12 @@ void History::cancelDrag() {
   ++version_;
 }
 
+void History::startWith(Model m) {
+  model_ = std::move(m);
+  undo_.clear(), redo_.clear(), drag_.reset();
+  ++version_;
+}
+
 void History::undo() {
   if (!canUndo()) return;
   redo_.push_back({undo_.back().name, std::move(model_)});

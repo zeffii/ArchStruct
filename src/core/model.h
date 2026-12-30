@@ -1,6 +1,5 @@
 // The building: materials, buildups, levels, walls, openings, slabs and views. Plain data that can be copied whole
-// (undo relies on that). Heights and lengths are in millimetres. Everything here will map to an IFC entity:
-// Buildup = IfcMaterialLayerSet, Wall = IfcWall, Slab = IfcSlab / IfcRoof, Opening = IfcDoor / IfcWindow.
+// (undo relies on that). Heights and lengths are in millimetres. docs/IFC.md says how each thing is stored in the file.
 #pragma once
 #include "core/geometry.h"
 #include "core/view_range.h"
@@ -51,16 +50,18 @@ struct Buildup {
   std::string name;
   std::vector<Layer> layers;  // walls: outside to inside. Floors and roofs: top to bottom.
   double settingOut = 0;      // depth of the setting-out plane from the first face
+  std::string guid{};         // its IFC GlobalId once it has been in a file; empty before that
   double thickness() const;
 };
 
-struct Level { Id id = kNone; std::string name; double height = 0; };
+struct Level { Id id = kNone; std::string name; double height = 0; std::string guid{}; };
 
 struct Wall {
   Id id = kNone, buildup = kNone, level = kNone;
   Vec2 start, end;            // the setting-out line. The outside is on its left unless flipped.
   double baseOffset = 0, height = 2700;
   bool flipped = false;
+  std::string guid{};
 };
 
 enum class OpeningKind { Window, Door };
@@ -69,18 +70,24 @@ struct Opening {
   OpeningKind kind = OpeningKind::Window;
   double centre = 0;          // along the wall from its start
   double width = 1200, sill = 900, head = 2100;   // sill and head are above the wall's base
+  std::string guid{};
 };
 
 struct Slab {                 // floors and flat roofs
   Id id = kNone, buildup = kNone, level = kNone;
   std::vector<Vec2> outline;
   double offset = 0;          // of the setting-out plane from the level
+  std::string guid{};
 };
 
-struct PlanView { Id id = kNone; std::string name; Id level = kNone; double scale = 50; ViewRange range; };
-struct SectionView { Id id = kNone; std::string name; Vec2 start, end; double scale = 50; };
+struct PlanView { Id id = kNone; std::string name; Id level = kNone; double scale = 50; ViewRange range; std::string guid{}; };
+struct SectionView { Id id = kNone; std::string name; Vec2 start, end; double scale = 50; std::string guid{}; };
+
+std::string newSession();     // random: see Model::session
 
 struct Model {
+  std::string name = "Untitled", guid;
+  std::string session;        // new for every project started or opened. GlobalIds of new elements are made from it.
   std::vector<Material> materials;
   std::vector<Buildup> buildups;
   std::vector<Level> levels;

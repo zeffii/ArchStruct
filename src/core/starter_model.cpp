@@ -10,6 +10,7 @@ Id buildupNamed(const Model& m, const std::string& name) {
 
 Model emptyProject() {
   Model m;
+  m.session = newSession();
   const auto material = [&](const char* name, Hatch hatch, Colour colour, double weight) {
     m.materials.push_back({m.newId(), name, hatch, colour, weight, false});
     return m.lastId;

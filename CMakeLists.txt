@@ -31,8 +31,8 @@ target_compile_options(clipper PRIVATE ${NO_WARNINGS})
 
 # The building itself: no window, no drawing library. Tests and (later) Python use it directly.
 add_library(core STATIC
-  src/core/drawing.cpp src/core/geometry.cpp src/core/history.cpp src/core/model.cpp src/core/solids.cpp
-  src/core/starter_model.cpp src/core/view_range.cpp src/core/wall_joins.cpp)
+  src/core/drawing.cpp src/core/geometry.cpp src/core/history.cpp src/core/ifc_read.cpp src/core/ifc_write.cpp src/core/model.cpp src/core/solids.cpp
+  src/core/starter_model.cpp src/core/step_file.cpp src/core/view_range.cpp src/core/wall_joins.cpp)
 target_include_directories(core PUBLIC src)
 target_link_libraries(core PUBLIC clipper)
 target_compile_options(core PRIVATE ${OUR_WARNINGS})

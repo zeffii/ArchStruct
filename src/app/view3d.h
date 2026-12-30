@@ -21,6 +21,7 @@ class View3D {
   void pan(float dx, float dy);
   void zoom(float steps);
   void fit();
+  void refit() { fitted_ = false; }   // at the next building
 
   int version = 0;             // of the model that was last given to setBuilding
   double clipHeight = std::numeric_limits<double>::infinity();

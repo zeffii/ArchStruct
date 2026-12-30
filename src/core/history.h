@@ -25,6 +25,7 @@ class History {
   bool canRedo() const { return !redo_.empty() && !dragging(); }
   std::string undoName() const { return undo_.empty() ? "" : undo_.back().name; }
   std::string redoName() const { return redo_.empty() ? "" : redo_.back().name; }
+  void startWith(Model m);   // another project: nothing of the old one can be undone
   void undo();
   void redo();
 

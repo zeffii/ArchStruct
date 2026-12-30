@@ -2,6 +2,7 @@
 // looking at. Each panel is a function that takes the App; see the matching .cpp file.
 #pragma once
 #include "app/canvas.h"
+#include "app/files.h"
 #include "app/view3d.h"
 #include "core/history.h"
 #include <map>
@@ -25,9 +26,10 @@ struct SectionState { Canvas canvas; PreparedDrawing drawing; int version = 0; }
 struct WallToolState { bool drawing = false; Vec2 start; Id buildup = kNone; bool flipped = false; };
 
 struct App {
-  App();
+  explicit App(SDL_Window* window);
 
   History history;
+  Files files;
   Id selected = kNone;
   Tool tool = Tool::Select;
   WallToolState wallTool;
@@ -47,8 +49,10 @@ struct App {
   void setTool(Tool t);
   void select(Id element) { selected = element; }
   void deleteSelected();
+  void startWith(Model m);          // a new or opened project
 
  private:
+  void lookAtProject();
   Building building_;
   int buildingVersion_ = 0;
 };
@@ -70,8 +74,8 @@ void drawBuildupEditor(App& app);
 void updateWallTool(App& app, const PlanView& plan, const Canvas& canvas, bool hovered);
 Vec2 snapped(const App& app, const PlanView& plan, const Canvas& canvas, Vec2 at, const Vec2* from, Id ignore);
 
-std::string windowName(const PlanView& p);
-std::string windowName(const SectionView& s);
+std::string windowName(const App& app, const PlanView& p);
+std::string windowName(const App& app, const SectionView& s);
 
 // A number box that makes one named undo step when you leave it. Returns true with the new value then.
 bool numberBox(const char* label, double& value, const char* format = "%.0f");

@@ -1,8 +1,13 @@
 // Plain tests, no framework: CHECK prints what failed, and the program returns how many did.
 #include "core/drawing.h"
 #include "core/history.h"
+#include "core/ifc.h"
 #include "core/starter_model.h"
+#include "core/step_file.h"
 #include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <set>
 
 using namespace archstruct;
 static int failures = 0, checks = 0;
@@ -195,6 +200,85 @@ static void undoAndDrag() {
   CHECK(h.model().levels[1].height == 2850 && h.undoName() == "Delete wall");
 }
 
+// Every number, name and link in the model, with ids replaced by GlobalIds or names: equal texts mean equal models.
+static std::string describe(const Model& m) {
+  std::string s = m.name;
+  const auto n = [&](double v) { s += " " + step::real(std::round(v * 1e5) / 1e5); };
+  const auto name = [&](auto& list, Id id) { const auto* x = find(list, id); s += x ? " " + x->name : " -"; };
+  for (const Material& x : m.materials) s += "\nmaterial " + x.name + " " + std::to_string(static_cast<int>(x.cutHatch)) + (x.air ? " air" : ""), n(x.cutWeight), n(x.colour.r), n(x.colour.g), n(x.colour.b);
+  for (const Buildup& b : m.buildups) {
+    s += "\nbuildup " + b.name + " " + std::to_string(static_cast<int>(b.kind)), n(b.settingOut);
+    for (const Layer& l : b.layers) {
+      s += "\n  " + std::string(nameOf(l.function)), name(m.materials, l.material), n(l.thickness), n(l.priority);
+      if (l.framing) name(m.materials, l.framing->material), n(l.framing->width), n(l.framing->spacing);
+    }
+  }
+  for (const Level& l : m.levels) s += "\nlevel " + l.name, n(l.height);
+  for (const Wall& w : m.walls) s += "\nwall", name(m.buildups, w.buildup), name(m.levels, w.level), n(w.start.x), n(w.start.y), n(w.end.x), n(w.end.y), n(w.baseOffset), n(w.height), n(w.flipped);
+  for (const Slab& x : m.slabs) {
+    s += "\nslab", name(m.buildups, x.buildup), name(m.levels, x.level), n(x.offset);
+    for (const Vec2& p : x.outline) n(p.x), n(p.y);
+  }
+  for (const Opening& o : m.openings) {
+    size_t wall = 0;
+    while (m.walls[wall].id != o.wall) ++wall;
+    s += "\nopening", n(static_cast<double>(wall)), n(static_cast<int>(o.kind)), n(o.centre), n(o.width), n(o.sill), n(o.head);
+  }
+  for (const PlanView& p : m.plans) {
+    s += "\nplan " + p.name, name(m.levels, p.level), n(p.scale);
+    for (const RangeHeight& h : p.range.lines) name(m.levels, h.level), n(h.offset);
+  }
+  for (const SectionView& x : m.sections) s += "\nsection " + x.name, n(x.start.x), n(x.start.y), n(x.end.x), n(x.end.y), n(x.scale);
+  return s;
+}
+static std::set<std::string> guidsOf(const Model& m) {
+  std::set<std::string> g{m.guid};
+  const auto add = [&](const auto& list) { for (const auto& x : list) g.insert(x.guid); };
+  add(m.levels), add(m.buildups), add(m.walls), add(m.openings), add(m.slabs), add(m.plans), add(m.sections);
+  return g;
+}
+
+// The demo house with the awkward things added: an angled flipped wall off the ground, and names that need coding.
+static Model awkwardHouse() {
+  Model m = demoHouse();
+  m.name = "Teach Uí Bhriain \\ 'An Bóthar' \xF0\x9F\x8F\xA0";
+  m.walls.push_back({m.newId(), buildupNamed(m, "Timber frame, block outer leaf"), m.levels[0].id, {12000, 1000}, {15333.3, 4217.7}, 150, 2412.5, true});
+  const Id wall = m.lastId;
+  m.openings.push_back({m.newId(), wall, OpeningKind::Window, 2100, 912.5, 800, 1900});
+  return m;
+}
+
+static void ifcComesBackTheSame() {
+  for (const Model& m : {demoHouse(), emptyProject(), awkwardHouse()}) {
+    const ReadResult r = readIfc(writeIfc(m, "test.ifc"));
+    CHECK(r.error.empty());
+    if (!r.error.empty()) { std::printf("  %s\n", r.error.c_str()); continue; }
+    CHECK(r.leftOut.empty());
+    CHECK(describe(r.model) == describe(m));
+    // GlobalIds are all different, and stay the same through a second save.
+    const std::set<std::string> ids = guidsOf(r.model);
+    CHECK(ids.size() == 1 + m.levels.size() + m.buildups.size() + m.walls.size() + m.openings.size() + m.slabs.size() + m.plans.size() + m.sections.size());
+    CHECK(guidsOf(readIfc(writeIfc(r.model, "test.ifc")).model) == ids);
+    // Something new in an opened file gets an id of its own.
+    Model more = r.model;
+    more.levels.push_back({more.newId(), "Attic", 9000});
+    CHECK(guidsOf(readIfc(writeIfc(more, "test.ifc")).model).size() == ids.size() + 1);
+  }
+}
+
+static void badFilesAreRefused() {
+  const std::string good = writeIfc(demoHouse(), "test.ifc");
+  CHECK(!readIfc("").error.empty());
+  CHECK(!readIfc("hello").error.empty());
+  CHECK(readIfc("ISO-10303-21;HEADER;ENDSEC;DATA;#1=IFCPROJECT('x',$,'P',$,$,$,$,$,$);ENDSEC;").error.find("not made by") != std::string::npos);
+  for (size_t length = 0; length < good.size() - 40; length += 997) CHECK(!readIfc(good.substr(0, length)).error.empty());   // cut short
+  for (size_t i = 300; i < good.size(); i += 611) {   // damaged: any answer will do, except a crash
+    std::string bad = good;
+    bad[i] = "#$(,'0"[i % 6];
+    (void)readIfc(bad);
+  }
+}
+
 static void demoHouseIsSound() {
   const Model m = demoHouse();
   const Building b = buildSolids(m);
@@ -207,7 +291,12 @@ static void demoHouseIsSound() {
   CHECK(tees == 10);   // six on the ground floor, four on the first
 }
 
-int main() {
+int main(int count, char** arguments) {
+  if (count == 3 && !std::strcmp(arguments[1], "--write")) {   // sample files for tests/check_ifc.py
+    std::ofstream(std::string(arguments[2]) + "/demo.ifc", std::ios::binary) << writeIfc(demoHouse(), "demo.ifc");
+    std::ofstream(std::string(arguments[2]) + "/awkward.ifc", std::ios::binary) << writeIfc(awkwardHouse(), "awkward.ifc");
+    return 0;
+  }
   cornerOfTheSameWall();
   cornersAtEveryAngleAndDirection();
   cavityMeetsTimberFrame();
@@ -220,6 +309,8 @@ int main() {
   hatchStaysInside();
   trianglesFillTheRegion();
   undoAndDrag();
+  ifcComesBackTheSame();
+  badFilesAreRefused();
   demoHouseIsSound();
   if (failures) std::printf("%d of %d checks failed\n", failures, checks);
   else std::printf("all tests passed (%d checks)\n", checks);

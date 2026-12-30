@@ -13,7 +13,7 @@
 |---|---|---|
 | Window, 3D, UI | SDL3 (GPU API), Dear ImGui (docking), FreeType | yes |
 | 2D regions | Clipper2 | yes |
-| IFC | IfcOpenShell | not yet |
+| IFC | our own reader and writer; IfcOpenShell checks the files, and will open other programs' files later | partly |
 | Solid cuts | Manifold; OpenCASCADE for awkward imports | not yet |
 | PDF underlays | PDFium | not yet |
 | Python | CPython with nanobind | not yet |
@@ -26,7 +26,8 @@
    - [x] Buildups with framed layers; the buildup editor
    - [x] Layer-driven corners and T-joins
    - [x] 3D view
-   - [ ] IFC open and save **(next)**
+   - [x] IFC save, and opening our own files ([IFC.md](IFC.md))
+   - [ ] Opening IFC files from Revit and others
    - [ ] Three-way joins, crossings, changing a join by hand
    - [ ] Floors and partitions that follow the walls they meet
    - [ ] Grids, beams and columns, drawing floors, pitched roofs

@@ -184,7 +184,7 @@ bool updateStripLine(App& app, PlanState& state, const Canvas& c, bool hovered) 
 
 void drawPlanWindow(App& app, const PlanView& plan) {
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
-  const bool open = ImGui::Begin(windowName(plan).c_str());
+  const bool open = ImGui::Begin(windowName(app, plan).c_str());
   ImGui::PopStyleVar();
   if (open) {
     if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows) || ImGui::IsWindowAppearing()) app.currentPlan = plan.id;

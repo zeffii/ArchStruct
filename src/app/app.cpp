@@ -6,9 +6,27 @@
 
 namespace archstruct {
 
-App::App() : history(demoHouse()) {
-  currentPlan = model().plans.front().id;
-  wallTool.buildup = buildupNamed(model(), "Block partition");
+App::App(SDL_Window* window) : history(demoHouse()), files(window) { lookAtProject(); }
+
+// Points everything that refers to things in the model at the project that is open now.
+void App::lookAtProject() {
+  selected = editedBuildup = kNone;
+  currentPlan = model().plans.empty() ? kNone : model().plans.front().id;
+  wallTool = {};
+  for (const Buildup& b : model().buildups)
+    if (b.kind == BuildupKind::Wall && (wallTool.buildup == kNone || b.name == "Block partition")) wallTool.buildup = b.id;
+  plans.clear();
+  sections.clear();
+  tool = Tool::Select;
+}
+
+void App::startWith(Model m) {
+  const size_t before = model().plans.size() + model().sections.size();
+  history.startWith(std::move(m));
+  lookAtProject();
+  view3d.refit();
+  if (model().plans.size() + model().sections.size() != before) resetLayout = true;   // more or fewer tabs than there were
+  if (currentPlan) focusWindow = windowName(*this, model().plans.front());
 }
 
 const Building& App::building() {
@@ -34,8 +52,13 @@ void App::deleteSelected() {
   selected = kNone;
 }
 
-std::string windowName(const PlanView& p) { return p.name + "###plan" + std::to_string(p.id); }
-std::string windowName(const SectionView& s) { return s.name + "###section" + std::to_string(s.id); }
+// Windows go by their place in the list, so the panels stay where you put them when another project opens.
+std::string windowName(const App& app, const PlanView& p) {
+  return p.name + "###plan" + std::to_string(find(app.model().plans, p.id) - app.model().plans.data());
+}
+std::string windowName(const App& app, const SectionView& s) {
+  return s.name + "###section" + std::to_string(find(app.model().sections, s.id) - app.model().sections.data());
+}
 
 bool numberBox(const char* label, double& value, const char* format) {
   // ImGui changes the number as you type; keep that aside and hand it over only when the box is left.
@@ -60,19 +83,31 @@ static void layOutPanels(const App& app, ImGuiID space) {
   const ImGuiID right = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right, 0.22f, nullptr, &middle);
   ImGui::DockBuilderDockWindow("Project", left);
   ImGui::DockBuilderDockWindow("Properties", right);
-  for (const PlanView& p : app.model().plans) ImGui::DockBuilderDockWindow(windowName(p).c_str(), middle);
-  for (const SectionView& s : app.model().sections) ImGui::DockBuilderDockWindow(windowName(s).c_str(), middle);
+  for (const PlanView& p : app.model().plans) ImGui::DockBuilderDockWindow(windowName(app, p).c_str(), middle);
+  for (const SectionView& s : app.model().sections) ImGui::DockBuilderDockWindow(windowName(app, s).c_str(), middle);
   ImGui::DockBuilderDockWindow("3D", middle);
   ImGui::DockBuilderFinish(space);
 }
 
 static void handleKeys(App& app) {
   const ImGuiIO& io = ImGui::GetIO();
-  if (io.WantTextInput) return;
   const auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };
+  if (ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel)) return;
+  // Saving works while a box is being typed in: the box is left first, so what was typed is saved too.
+  static int saveIn = 0;
+  static bool saveAs = false;
+  if (io.KeyCtrl && pressed(ImGuiKey_S)) {
+    saveIn = io.WantTextInput ? 3 : 1;
+    saveAs = io.KeyShift;
+    if (io.WantTextInput) ImGui::ClearActiveID();
+  }
+  if (saveIn > 0 && --saveIn == 0) app.files.save(app, saveAs);
+  if (io.WantTextInput) return;
   if (io.KeyCtrl) {
     if (ImGui::IsKeyPressed(ImGuiKey_Z)) io.KeyShift ? app.history.redo() : app.history.undo();
     if (ImGui::IsKeyPressed(ImGuiKey_Y)) app.history.redo();
+    if (pressed(ImGuiKey_O)) app.files.open(app);
+    if (pressed(ImGuiKey_N)) app.files.newProject(app);
     return;
   }
   if (pressed(ImGuiKey_Escape)) {   // first out of the wall being drawn, then out of the tool, then drop the selection
@@ -98,7 +133,7 @@ void drawApp(App& app) {
   const bool first = !ImGui::DockBuilderGetNode(space) || app.resetLayout;
   if (first) {
     layOutPanels(app, space);
-    app.focusWindow = windowName(app.model().plans.front());
+    app.focusWindow = windowName(app, app.model().plans.front());
     app.resetLayout = false;
   }
   ImGui::DockSpaceOverViewport(space);
@@ -119,6 +154,7 @@ void drawApp(App& app) {
     ImGui::SetWindowFocus(app.focusWindow.c_str());
     app.focusWindow.clear();
   }
+  app.files.update(app);   // last: moving the focus after this would close its messages
 }
 
 void drawView3dWindow(App& app) {

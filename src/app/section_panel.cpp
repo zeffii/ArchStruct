@@ -7,7 +7,7 @@ namespace archstruct {
 
 void drawSectionWindow(App& app, const SectionView& section) {
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
-  const bool open = ImGui::Begin(windowName(section).c_str());
+  const bool open = ImGui::Begin(windowName(app, section).c_str());
   ImGui::PopStyleVar();
   if (open) {
     SectionState& state = app.sections[section.id];

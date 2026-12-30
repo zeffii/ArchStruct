@@ -17,3 +17,8 @@ jobs:
         run: cmake --build build --config Release --parallel 3
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: Have IfcOpenShell check our IFC files
+        if: runner.os == 'Linux'
+        run: |
+          pip install --break-system-packages ifcopenshell pytest
+          mkdir ifc && build/archstruct-tests --write ifc && python3 tests/check_ifc.py ifc

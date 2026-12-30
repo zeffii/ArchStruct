@@ -53,7 +53,7 @@ add_custom_target(build_info
   COMMENT "Build date and commit")
 
 add_executable(archstruct
-  src/app/main.cpp src/app/app.cpp src/app/buildup_editor.cpp src/app/canvas.cpp src/app/depth_strip.cpp src/app/menu_and_toolbar.cpp
+  src/app/main.cpp src/app/app.cpp src/app/buildup_editor.cpp src/app/canvas.cpp src/app/depth_strip.cpp src/app/files.cpp src/app/menu_and_toolbar.cpp
   src/app/plan_panel.cpp src/app/project_tree.cpp src/app/properties.cpp src/app/section_panel.cpp src/app/theme.cpp src/app/view3d.cpp
   src/app/wall_tool.cpp)
 add_dependencies(archstruct build_info)

@@ -8,7 +8,12 @@ namespace archstruct {
 void drawMenuBar(App& app) {
   if (!ImGui::BeginMainMenuBar()) return;
   if (ImGui::BeginMenu("File")) {
-    if (ImGui::MenuItem("Exit", "Alt+F4")) app.quit = true;
+    if (ImGui::MenuItem("New", "Ctrl+N")) app.files.newProject(app);
+    if (ImGui::MenuItem("Open...", "Ctrl+O")) app.files.open(app);
+    if (ImGui::MenuItem("Save", "Ctrl+S")) app.files.save(app);
+    if (ImGui::MenuItem("Save as...", "Ctrl+Shift+S")) app.files.save(app, true);
+    ImGui::Separator();
+    if (ImGui::MenuItem("Exit", "Alt+F4")) app.files.quit(app);
     ImGui::EndMenu();
   }
   if (ImGui::BeginMenu("Edit")) {
@@ -23,8 +28,8 @@ void drawMenuBar(App& app) {
     const auto open = [&](const std::string& window, const char* name) {
       if (ImGui::MenuItem(name)) app.focusWindow = window;
     };
-    for (const PlanView& p : app.model().plans) open(windowName(p), p.name.c_str());
-    for (const SectionView& s : app.model().sections) open(windowName(s), s.name.c_str());
+    for (const PlanView& p : app.model().plans) open(windowName(app, p), p.name.c_str());
+    for (const SectionView& s : app.model().sections) open(windowName(app, s), s.name.c_str());
     open("3D", "3D");
     ImGui::Separator();
     ImGui::MenuItem("Depth strip", nullptr, &app.showStrip);

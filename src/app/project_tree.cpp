@@ -12,9 +12,9 @@ void drawProjectTree(App& app) {
     const Model& m = app.model();
     if (ImGui::TreeNodeEx("Views", ImGuiTreeNodeFlags_DefaultOpen)) {
       for (const PlanView& p : m.plans)
-        if (leaf(p.name.c_str(), p.id == app.currentPlan)) app.focusWindow = windowName(p);
+        if (leaf(p.name.c_str(), p.id == app.currentPlan)) app.focusWindow = windowName(app, p);
       for (const SectionView& s : m.sections)
-        if (leaf(s.name.c_str(), false)) app.focusWindow = windowName(s);
+        if (leaf(s.name.c_str(), false)) app.focusWindow = windowName(app, s);
       if (leaf("3D", false)) app.focusWindow = "3D";
       ImGui::TreePop();
     }
