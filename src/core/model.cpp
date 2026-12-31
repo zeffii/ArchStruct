@@ -8,6 +8,10 @@ const char* nameOf(Function f) {
   constexpr const char* names[] = {"Structure", "Insulation", "Cavity", "Membrane", "Board", "Finish"};
   return names[static_cast<int>(f)];
 }
+const char* nameOf(Detail d) {
+  constexpr const char* names[] = {"Coarse", "Medium", "Fine"};
+  return names[static_cast<int>(d)];
+}
 int usualPriority(Function f) {
   constexpr int priorities[] = {90, 50, 10, 60, 40, 20};
   return priorities[static_cast<int>(f)];

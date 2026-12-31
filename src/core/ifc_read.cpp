@@ -153,6 +153,15 @@ class IfcReader {
     return 0;
   }
 
+  // Files from before a setting existed don't have it: those keep the usual value.
+  Colour colour(int object, const char* set, Colour usual) const {
+    const auto part = [&](const char* name, unsigned char otherwise) { return static_cast<unsigned char>(std::clamp(number(object, set, name, otherwise), 0.0, 255.0)); };
+    return {part("Red", usual.r), part("Green", usual.g), part("Blue", usual.b)};
+  }
+  Detail detail(int object, const char* set) const {
+    return property(object, set, "Detail") ? static_cast<Detail>(indexIn(ifc::kDetails, label(object, set, "Detail"))) : Detail::Fine;
+  }
+
   void materials() {
     for (const Entity* e : all("IFCMATERIAL")) {
       Material x;
@@ -161,8 +170,7 @@ class IfcReader {
       x.cutHatch = static_cast<Hatch>(indexIn(ifc::kHatches, label(e->id, ifc::kMaterial, "Hatch")));
       x.cutWeight = number(e->id, ifc::kMaterial, "CutLineWeight", 0.25);
       x.air = label(e->id, ifc::kMaterial, "Air") == "T";
-      const auto part = [&](const char* name) { return static_cast<unsigned char>(std::clamp(number(e->id, ifc::kMaterial, name, 200), 0.0, 255.0)); };
-      x.colour = {part("Red"), part("Green"), part("Blue")};
+      x.colour = colour(e->id, ifc::kMaterial, x.colour);
       m_.materials.push_back(x);
     }
   }
@@ -186,6 +194,7 @@ class IfcReader {
       b.name = textAt(*e, 2);
       b.kind = e->type == "IFCWALLTYPE" ? BuildupKind::Wall : textAt(*e, 9) == "ROOF" ? BuildupKind::Roof : BuildupKind::Floor;
       b.settingOut = number(e->id, ifc::kBuildup, "SettingOut", 0);
+      b.colour = colour(e->id, ifc::kBuildup, b.colour);
       for (const Value& v : listAt(*layerSets[e->id], 0)) {
         const Entity& l = entity(*layerSets[e->id], v);
         Layer layer;
@@ -300,6 +309,7 @@ class IfcReader {
         p.id = ids_[e->id] = m_.newId();
         p.guid = textAt(*e, 0), p.name = textAt(*e, 2), p.level = lookUp(storeyOf_, *e);
         p.scale = number(e->id, ifc::kPlan, "Scale", 50);
+        p.detail = detail(e->id, ifc::kPlan);
         for (int i = 0; i < kRangeLines; ++i) {
           const std::string line = nameOf(static_cast<RangeLine>(i));
           p.range.lines[i] = {levelWith(label(e->id, ifc::kPlan, line + "Level")), number(e->id, ifc::kPlan, line + "Offset", 0)};
@@ -312,6 +322,7 @@ class IfcReader {
         s.guid = textAt(*e, 0), s.name = textAt(*e, 2);
         s.start = {n("StartX"), n("StartY")}, s.end = {n("EndX"), n("EndY")};
         s.scale = number(e->id, ifc::kSection, "Scale", 50);
+        s.detail = detail(e->id, ifc::kSection);
         m_.sections.push_back(s);
       }
     }

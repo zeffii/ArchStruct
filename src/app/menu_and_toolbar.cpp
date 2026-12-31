@@ -33,7 +33,7 @@ void drawMenuBar(App& app) {
     open("3D", "3D");
     ImGui::Separator();
     ImGui::MenuItem("Depth strip", nullptr, &app.showStrip);
-    ImGui::MenuItem("Thin lines", "T", &app.thinLines);
+    if (ImGui::MenuItem("Thin lines in this view", "T", app.thin(app.activeView))) app.toggleThin(app.activeView);
     ImGui::Separator();
     if (ImGui::MenuItem("Reset panels")) app.resetLayout = true;
     ImGui::EndMenu();
@@ -141,7 +141,7 @@ void drawToolbar(App& app) {
     if (iconButton("window", Icon::Window, "Window (N)", app.tool == Tool::Window)) app.setTool(Tool::Window);
     if (iconButton("door", Icon::Door, "Door (D)", app.tool == Tool::Door)) app.setTool(Tool::Door);
     gap();
-    if (iconButton("thin", Icon::Thin, "Thin lines (T)", app.thinLines)) app.thinLines = !app.thinLines;
+    if (iconButton("thin", Icon::Thin, "Thin lines in this view (T)", app.thin(app.activeView))) app.toggleThin(app.activeView);
     if (iconButton("strip", Icon::Strip, "Depth strip beside plans", app.showStrip)) app.showStrip = !app.showStrip;
     if (app.tool == Tool::Wall) {   // what the tool in hand will make
       gap();

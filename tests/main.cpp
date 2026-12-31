@@ -4,6 +4,7 @@
 #include "core/ifc.h"
 #include "core/starter_model.h"
 #include "core/step_file.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -114,7 +115,8 @@ static void openingsMakeHoles() {
 static void sectionShowsTrueThicknesses() {
   Model m = emptyProject();
   addWall(m, "Cavity wall, block", {0, 0}, {0, 6000});
-  const Drawing d = drawSection(m, buildSolids(m), {{-1000, 3000}, {1, 0}});
+  const Building b = buildSolids(m);
+  const Drawing d = drawSection({m, b}, {{-1000, 3000}, {1, 0}});
   double area = 0;
   for (const DrawnArea& a : d.areas) area += areaOf(a.region);
   CHECK(near(area, (19 + 100 + 110 + 100 + 15) * 2700.0, 1));   // everything but the cavity
@@ -156,10 +158,36 @@ static void cutOnAnEdgeStillCuts() {
     ViewRange r = m.plans[0].range;
     moveLine(m, r, RangeLine::Cut, cut);
     double area = 0;
-    for (const DrawnArea& a : drawPlan(m, b, r).areas)
+    for (const DrawnArea& a : drawPlan({m, b}, r).areas)
       if (a.hatchMaterial != kNone) area += areaOf(a.region);
     CHECK(area > 5e6);
   }
+}
+
+static void levelsOfDetail() {
+  const Model m = demoHouse();
+  const Building b = buildSolids(m);
+  const Masses masses = massesOf(m);
+  const Shapes shapes{m, b, &masses};
+  const Line plane{{-1200, 3000}, {1, 0}};
+  for (const bool plan : {true, false}) {
+    const auto draw = [&](Detail d) { return plan ? drawPlan(shapes, m.plans[0].range, d) : drawSection(shapes, plane, d); };
+    const auto count = [](const Drawing& d, auto wanted) { return std::count_if(d.areas.begin(), d.areas.end(), wanted); };
+    const auto cut = [](const DrawnArea& a) { return a.hatchMaterial != kNone; };
+    const auto lined = [](const DrawnArea& a) { return a.hatchMaterial != kNone && a.outline.weight > 0; };
+    const Drawing fine = draw(Detail::Fine), medium = draw(Detail::Medium), coarse = draw(Detail::Coarse);
+    CHECK(count(fine, [&](const DrawnArea& a) { return a.flat; }) == 0);
+    CHECK(count(medium, cut) == count(fine, cut) && count(medium, lined) == 2);   // the same colours; only the window parts have lines
+    CHECK(count(medium, [&](const DrawnArea& a) { return cut(a) && !a.flat; }) == 0);
+    CHECK(count(coarse, cut) == (plan ? 5 : 7));   // one per buildup in sight, and glass and frame
+  }
+  // As a mass, a wall is as thick as its buildup, cavity and all, and a partition stops at its face.
+  const Wall& outer = m.walls[0];
+  double area = 0;
+  for (const Solid& s : masses.building.solids)
+    if (s.element == outer.id && s.bottom == 0) area += areaOf(s.region);
+  const double thickness = find(m.buildups, outer.buildup)->thickness();
+  CHECK(near(area, 6500 * thickness, thickness * thickness * 1.1));
 }
 
 static void hatchStaysInside() {
@@ -207,7 +235,7 @@ static std::string describe(const Model& m) {
   const auto name = [&](auto& list, Id id) { const auto* x = find(list, id); s += x ? " " + x->name : " -"; };
   for (const Material& x : m.materials) s += "\nmaterial " + x.name + " " + std::to_string(static_cast<int>(x.cutHatch)) + (x.air ? " air" : ""), n(x.cutWeight), n(x.colour.r), n(x.colour.g), n(x.colour.b);
   for (const Buildup& b : m.buildups) {
-    s += "\nbuildup " + b.name + " " + std::to_string(static_cast<int>(b.kind)), n(b.settingOut);
+    s += "\nbuildup " + b.name + " " + std::to_string(static_cast<int>(b.kind)), n(b.settingOut), n(b.colour.r), n(b.colour.g), n(b.colour.b);
     for (const Layer& l : b.layers) {
       s += "\n  " + std::string(nameOf(l.function)), name(m.materials, l.material), n(l.thickness), n(l.priority);
       if (l.framing) name(m.materials, l.framing->material), n(l.framing->width), n(l.framing->spacing);
@@ -225,10 +253,10 @@ static std::string describe(const Model& m) {
     s += "\nopening", n(static_cast<double>(wall)), n(static_cast<int>(o.kind)), n(o.centre), n(o.width), n(o.sill), n(o.head);
   }
   for (const PlanView& p : m.plans) {
-    s += "\nplan " + p.name, name(m.levels, p.level), n(p.scale);
+    s += "\nplan " + p.name, name(m.levels, p.level), n(p.scale), s += nameOf(p.detail);
     for (const RangeHeight& h : p.range.lines) name(m.levels, h.level), n(h.offset);
   }
-  for (const SectionView& x : m.sections) s += "\nsection " + x.name, n(x.start.x), n(x.start.y), n(x.end.x), n(x.end.y), n(x.scale);
+  for (const SectionView& x : m.sections) s += "\nsection " + x.name, n(x.start.x), n(x.start.y), n(x.end.x), n(x.end.y), n(x.scale), s += nameOf(x.detail);
   return s;
 }
 static std::set<std::string> guidsOf(const Model& m) {
@@ -242,6 +270,7 @@ static std::set<std::string> guidsOf(const Model& m) {
 static Model awkwardHouse() {
   Model m = demoHouse();
   m.name = "Teach Uí Bhriain \\ 'An Bóthar' \xF0\x9F\x8F\xA0";
+  m.plans[0].detail = Detail::Coarse, m.sections[0].detail = Detail::Medium, m.buildups[2].colour = {12, 200, 99};
   m.walls.push_back({m.newId(), buildupNamed(m, "Timber frame, block outer leaf"), m.levels[0].id, {12000, 1000}, {15333.3, 4217.7}, 150, 2412.5, true});
   const Id wall = m.lastId;
   m.openings.push_back({m.newId(), wall, OpeningKind::Window, 2100, 912.5, 800, 1900});
@@ -264,6 +293,18 @@ static void ifcComesBackTheSame() {
     more.levels.push_back({more.newId(), "Attic", 9000});
     CHECK(guidsOf(readIfc(writeIfc(more, "test.ifc")).model).size() == ids.size() + 1);
   }
+}
+
+// Files saved before views had a detail and buildups a colour (build 003) open with the usual ones.
+static void olderFilesStillOpen() {
+  Model m = demoHouse();
+  m.plans[0].detail = Detail::Coarse;
+  std::string text = writeIfc(m, "old.ifc");
+  for (const char* gone : {"'Detail'", "'Red'"})
+    for (size_t at = 0; (at = text.find(gone, at)) != std::string::npos;) text.replace(at, std::strlen(gone), "'x'");
+  const ReadResult r = readIfc(text);
+  CHECK(r.error.empty() && r.model.plans.size() == 2);
+  for (const PlanView& p : r.model.plans) CHECK(p.detail == Detail::Fine);
 }
 
 static void badFilesAreRefused() {
@@ -306,10 +347,12 @@ int main(int count, char** arguments) {
   sectionShowsTrueThicknesses();
   viewRange();
   cutOnAnEdgeStillCuts();
+  levelsOfDetail();
   hatchStaysInside();
   trianglesFillTheRegion();
   undoAndDrag();
   ifcComesBackTheSame();
+  olderFilesStillOpen();
   badFilesAreRefused();
   demoHouseIsSound();
   if (failures) std::printf("%d of %d checks failed\n", failures, checks);

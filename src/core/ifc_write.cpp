@@ -152,13 +152,15 @@ class IfcWriter {
     within("storeys", building, storeys);
   }
 
+  void addColour(Colour c, Values& to) {
+    for (const auto& [name, v] : {std::pair{"Red", c.r}, std::pair{"Green", c.g}, std::pair{"Blue", c.b}}) to.push_back(property(name, "IFCINTEGER", std::to_string(v)));
+  }
+
   void material(const Material& x) {
     const int id = material_[x.id] = w_.add("IFCMATERIAL", {text(x.name), none, none});
-    w_.add("IFCMATERIALPROPERTIES", {text(ifc::kMaterial), none,
-                                     list({label("Hatch", ifc::kHatches[static_cast<int>(x.cutHatch)]), number("CutLineWeight", x.cutWeight), yes("Air", x.air),
-                                           property("Red", "IFCINTEGER", std::to_string(x.colour.r)), property("Green", "IFCINTEGER", std::to_string(x.colour.g)),
-                                           property("Blue", "IFCINTEGER", std::to_string(x.colour.b))}),
-                                     ref(id)});
+    Values values{label("Hatch", ifc::kHatches[static_cast<int>(x.cutHatch)]), number("CutLineWeight", x.cutWeight), yes("Air", x.air)};
+    addColour(x.colour, values);
+    w_.add("IFCMATERIALPROPERTIES", {text(ifc::kMaterial), none, list(values), ref(id)});
     const int rgb = w_.add("IFCCOLOURRGB", {none, real(x.colour.r / 255.0), real(x.colour.g / 255.0), real(x.colour.b / 255.0)});
     const int shading = w_.add("IFCSURFACESTYLESHADING", {ref(rgb), real(x.name == "Glass" ? 0.6 : 0)});
     styles_[x.id] = w_.add("IFCSURFACESTYLE", {text(x.name), ".BOTH.", list({ref(shading)})});
@@ -167,6 +169,7 @@ class IfcWriter {
   void buildup(const Buildup& b) {
     const std::string g = guid(b);
     Values layers, extra{mm("SettingOut", b.settingOut)};
+    addColour(b.colour, extra);
     for (size_t i = 0; i < b.layers.size(); ++i) {
       const Layer& l = b.layers[i];
       const Material* material = find(m_.materials, l.material);
@@ -280,7 +283,7 @@ class IfcWriter {
     else if (!m_.levels.empty()) inStorey_[m_.levels.front().id].push_back(ref(id));
   }
   void planView(const PlanView& p) {
-    Values v{number("Scale", p.scale)};
+    Values v{number("Scale", p.scale), label("Detail", ifc::kDetails[static_cast<int>(p.detail)])};
     for (int i = 0; i < kRangeLines; ++i) {
       const std::string line = nameOf(static_cast<RangeLine>(i));
       const Level* level = find(m_.levels, p.range.lines[i].level);
@@ -290,7 +293,7 @@ class IfcWriter {
     view(guid(p), p.name, ifc::kPlan, p.level, v);
   }
   void sectionView(const SectionView& s) {
-    view(guid(s), s.name, ifc::kSection, kNone, {number("Scale", s.scale), mm("StartX", s.start.x), mm("StartY", s.start.y), mm("EndX", s.end.x), mm("EndY", s.end.y)});
+    view(guid(s), s.name, ifc::kSection, kNone, {number("Scale", s.scale), label("Detail", ifc::kDetails[static_cast<int>(s.detail)]), mm("StartX", s.start.x), mm("StartY", s.start.y), mm("EndX", s.end.x), mm("EndY", s.end.y)});
   }
 
   void relations() {

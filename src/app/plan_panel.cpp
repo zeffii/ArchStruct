@@ -187,10 +187,10 @@ void drawPlanWindow(App& app, const PlanView& plan) {
   const bool open = ImGui::Begin(windowName(app, plan).c_str());
   ImGui::PopStyleVar();
   if (open) {
-    if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows) || ImGui::IsWindowAppearing()) app.currentPlan = plan.id;
+    if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows) || ImGui::IsWindowAppearing()) app.currentPlan = app.activeView = plan.id;
     PlanState& state = app.plans[plan.id];
     if (state.version != app.history.version()) {
-      state.drawing = prepare(drawPlan(app.model(), app.building(), plan.range), app.model(), {plan.scale, true});
+      state.drawing = prepare(drawPlan(app.shapes(plan.detail), plan.range, plan.detail), app.shapes(plan.detail).materials(plan.detail), {plan.scale, true});
       state.version = app.history.version();
     }
     Vec2 low, high;
@@ -200,7 +200,9 @@ void drawPlanWindow(App& app, const PlanView& plan) {
     ImVec2 room = ImGui::GetContentRegionAvail();
     const float split = 6;
     if (app.showStrip) stripWidth = std::clamp(stripWidth, 120.0f, std::max(130.0f, room.x - 200));
-    const ImVec2 size{app.showStrip ? room.x - stripWidth - split : room.x, room.y};
+    const float bar = ImGui::GetFrameHeight() + ImGui::GetStyle().ItemSpacing.y;
+    const ImVec2 size{app.showStrip ? room.x - stripWidth - split : room.x, room.y - bar};
+    ImGui::BeginGroup();
 
     Canvas& c = state.canvas;
     const bool hovered = c.begin("plan", size, theme::kPaper);
@@ -209,7 +211,7 @@ void drawPlanWindow(App& app, const PlanView& plan) {
       c.fit(anything ? low : Vec2{0, 0}, anything ? high : Vec2{10000, 8000});
     }
     ImDrawList* d = ImGui::GetWindowDrawList();
-    drawPrepared(d, c, state.drawing, app.thinLines);
+    drawPrepared(d, c, state.drawing, app.thin(plan.id));
 
     for (const SectionView& s : app.model().sections) {   // where the section views cut
       const ImVec2 a = c.toScreen(s.start), b = c.toScreen(s.end);
@@ -244,6 +246,8 @@ void drawPlanWindow(App& app, const PlanView& plan) {
       }
     }
     c.end();
+    drawViewBar(app, plan.id, plan.detail);
+    ImGui::EndGroup();
 
     if (app.showStrip) {
       ImGui::SameLine(0, 0);

@@ -18,10 +18,12 @@ Drawing sampleOf(const Model& source, const Buildup& b) {
     m.walls.push_back({2, b.id, 1, {0, 0}, {1300, 0}, 0, 1000, false});
     PlanView p;
     p.range.at(RangeLine::Top) = {1, 900}, p.range.at(RangeLine::Cut) = {1, 500}, p.range.at(RangeLine::Bottom) = p.range.at(RangeLine::Depth) = {1, 0};
-    return drawPlan(m, buildSolids(m), p.range);
+    const Building building = buildSolids(m);
+    return drawPlan({m, building}, p.range);
   }
   m.slabs.push_back({2, b.id, 1, {{0, 0}, {1300, 0}, {1300, 1000}, {0, 1000}}, 0});
-  return drawSection(m, buildSolids(m), {{0, 500}, {1, 0}});
+  const Building building = buildSolids(m);
+  return drawSection({m, building}, {{0, 500}, {1, 0}});
 }
 
 bool functionCombo(Layer& l) {
@@ -169,6 +171,28 @@ void drawBuildupEditor(App& app) {
     ImGui::InputText("Name", name, sizeof name);
     if (ImGui::IsItemDeactivatedAfterEdit() && name[0]) b.name = name, changed = true;
 
+    // The colour is settled when the picker closes, so choosing it is one undo step.
+    static float picked[3];
+    ImGui::SameLine(0, em * 1.5f);
+    const float now[3] = {b.colour.r / 255.0f, b.colour.g / 255.0f, b.colour.b / 255.0f};
+    static bool picking = false;
+    if (ImGui::ColorButton("Colour in coarse views", {now[0], now[1], now[2], 1}, ImGuiColorEditFlags_NoAlpha | ImGuiColorEditFlags_NoDragDrop, {em * 2, 0})) {
+      std::copy(now, now + 3, picked);
+      picking = true;
+      ImGui::OpenPopup("colour");
+    }
+    ImGui::SameLine();
+    ImGui::TextUnformatted("Coarse colour");
+    if (ImGui::BeginPopup("colour")) {
+      ImGui::ColorPicker3("##picker", picked, ImGuiColorEditFlags_NoSidePreview);
+      ImGui::EndPopup();
+    } else if (picking) {
+      picking = false;
+      const auto part = [](float v) { return static_cast<unsigned char>(std::lround(std::clamp(v, 0.0f, 1.0f) * 255)); };
+      const Colour c{part(picked[0]), part(picked[1]), part(picked[2])};
+      if (c.r != b.colour.r || c.g != b.colour.g || c.b != b.colour.b) b.colour = c, changed = true;
+    }
+
     const bool wall = b.kind == BuildupKind::Wall;
     ImGui::TextDisabled("%s", wall ? "Outside" : "Top");
     changed |= drawLayers(app.model(), b);
@@ -196,7 +220,7 @@ void drawBuildupEditor(App& app) {
     Vec2 low, high;
     if (!canvas.fitted && boundsOf(sample, low, high)) canvas.fit(low, high, 24);
     ImDrawList* d = ImGui::GetWindowDrawList();
-    drawPrepared(d, canvas, sample, app.thinLines);
+    drawPrepared(d, canvas, sample, false);
     const float y = canvas.toScreen({0, 0}).y;   // the setting-out plane
     d->AddLine({canvas.origin.x, y}, {canvas.origin.x + canvas.size.x, y}, theme::kRangeColours[1], 1.5f);
     d->AddText({canvas.origin.x + 5, y + 2}, theme::kRangeColours[1], "Setting out");

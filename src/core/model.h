@@ -44,14 +44,20 @@ struct Layer {
 };
 
 enum class BuildupKind { Wall, Floor, Roof };
+// How much of a buildup a view shows. Coarse: one mass in the buildup's own colour. Medium: its layers as plain colours
+// inside one outline. Fine: every layer with its lines and hatch.
+enum class Detail { Coarse, Medium, Fine };
+const char* nameOf(Detail d);
+
 struct Buildup {
   Id id = kNone;
   BuildupKind kind = BuildupKind::Wall;
   std::string name;
   std::vector<Layer> layers;  // walls: outside to inside. Floors and roofs: top to bottom.
   double settingOut = 0;      // depth of the setting-out plane from the first face
-  std::string guid{};         // its IFC GlobalId once it has been in a file; empty before that
   double thickness() const;
+  std::string guid{};         // its IFC GlobalId once it has been in a file; empty before that
+  Colour colour{176, 176, 170};   // of the whole thing, in coarse views
 };
 
 struct Level { Id id = kNone; std::string name; double height = 0; std::string guid{}; };
@@ -80,8 +86,8 @@ struct Slab {                 // floors and flat roofs
   std::string guid{};
 };
 
-struct PlanView { Id id = kNone; std::string name; Id level = kNone; double scale = 50; ViewRange range; std::string guid{}; };
-struct SectionView { Id id = kNone; std::string name; Vec2 start, end; double scale = 50; std::string guid{}; };
+struct PlanView { Id id = kNone; std::string name; Id level = kNone; double scale = 50; ViewRange range; std::string guid{}; Detail detail = Detail::Fine; };
+struct SectionView { Id id = kNone; std::string name; Vec2 start, end; double scale = 50; std::string guid{}; Detail detail = Detail::Fine; };
 
 std::string newSession();     // random: see Model::session
 

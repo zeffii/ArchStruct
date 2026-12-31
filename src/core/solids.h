@@ -20,4 +20,9 @@ struct Building {
 
 Building buildSolids(const Model& m);
 
+// The same building with every buildup as one solid layer in its own colour, for coarse views. Walls are joined again as
+// plain masses, so no plaster steps or tongues of blockwork are left at the joins.
+struct Masses { Model model; Building building; };
+Masses massesOf(const Model& m);
+
 }  // namespace archstruct

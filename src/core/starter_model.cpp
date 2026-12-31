@@ -58,6 +58,10 @@ Model emptyProject() {
   buildup(BuildupKind::Roof, "Flat roof, warm deck", 170,
           {layer(F::Membrane, membrane, 2), layer(F::Insulation, insulation, 150), layer(F::Board, sheathing, 18), framed(F::Structure, air, 200, 400)});
 
+  // Colours for coarse views, in the order of the buildups above.
+  constexpr Colour colours[] = {{150, 160, 168}, {196, 158, 104}, {178, 178, 170}, {222, 200, 150}, {168, 166, 156}, {206, 180, 134}, {124, 142, 128}};
+  for (size_t i = 0; i < m.buildups.size(); ++i) m.buildups[i].colour = colours[i];
+
   m.levels = {{m.newId(), "Ground floor", 0}, {m.newId(), "First floor", 2850}, {m.newId(), "Roof", 5700}};
   for (int i = 0; i < 2; ++i) {
     PlanView p{m.newId(), m.levels[i].name + " plan", m.levels[i].id, 50, {}};

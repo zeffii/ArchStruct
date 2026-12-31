@@ -130,6 +130,19 @@ Region Building::outlineOf(Id element) const {
   return unite(all);
 }
 
+Masses massesOf(const Model& m) {
+  Masses masses{m, {}};
+  for (Buildup& b : masses.model.buildups) {
+    Material mass{masses.model.newId(), b.name, Hatch::None, b.colour, 0.5, false};
+    int priority = 0;
+    for (const Layer& l : b.layers) priority = std::max(priority, l.priority);
+    b.layers = {Layer{Function::Structure, mass.id, b.thickness(), priority, {}}};
+    masses.model.materials.push_back(std::move(mass));
+  }
+  masses.building = buildSolids(masses.model);
+  return masses;
+}
+
 Building buildSolids(const Model& m) {
   Building b;
   WallPlan plan = joinWalls(m);

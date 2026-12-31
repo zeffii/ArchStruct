@@ -6,6 +6,7 @@
 #include "app/view3d.h"
 #include "core/history.h"
 #include <map>
+#include <set>
 #include <string>
 
 namespace archstruct {
@@ -34,7 +35,9 @@ struct App {
   Tool tool = Tool::Select;
   WallToolState wallTool;
   Id currentPlan = kNone;           // the plan last looked at: Properties explains visibility for it
-  bool thinLines = false, showStrip = true, clip3dAtCut = false;
+  Id activeView = kNone;            // the plan or section last looked at: the T key and the toolbar act on it
+  std::set<Id> thinViews;           // shown with thin lines. For the screen only: not in the project, and never in a PDF
+  bool showStrip = true, clip3dAtCut = false;
   Id editedBuildup = kNone;         // open in the buildup editor
   std::map<Id, PlanState> plans;
   std::map<Id, SectionState> sections;
@@ -46,6 +49,9 @@ struct App {
 
   const Model& model() const { return history.model(); }
   const Building& building();       // rebuilt when the model has changed
+  Shapes shapes(Detail detail);     // to draw from; the masses are only worked out when a view needs them
+  bool thin(Id view) const { return thinViews.count(view) > 0; }
+  void toggleThin(Id view);
   void setTool(Tool t);
   void select(Id element) { selected = element; }
   void deleteSelected();
@@ -55,6 +61,8 @@ struct App {
   void lookAtProject();
   Building building_;
   int buildingVersion_ = 0;
+  Masses masses_;
+  int massesVersion_ = 0;
 };
 
 // Panels, drawn every frame.
@@ -67,6 +75,7 @@ void drawProperties(App& app);
 void drawPlanWindow(App& app, const PlanView& plan);
 void drawDepthStrip(App& app, const PlanView& plan, PlanState& state, ImVec2 size);
 void drawSectionWindow(App& app, const SectionView& section);
+void drawViewBar(App& app, Id view, Detail detail);   // detail and line thickness, under a plan or section
 void drawView3dWindow(App& app);
 void drawBuildupEditor(App& app);
 

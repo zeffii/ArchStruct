@@ -1,5 +1,11 @@
 # Changelog
 
+## 004 · 2026-12-31
+
+Every plan and section has a level of detail: coarse (one mass in the buildup's own colour), medium (layers as plain colours in one
+outline) and fine (layers with lines and hatches). The colour for coarse views is set in the buildup editor. Thin or true line
+weights are now chosen per view; that is for the screen only.
+
 ## 003 · 2026-12-30
 
 Projects are saved as IFC4 and opened again: New, Open, Save and Save as, with a question about unsaved changes. A file can also be

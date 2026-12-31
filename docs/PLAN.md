@@ -35,6 +35,8 @@
    - [ ] Schedule engine: any class, grouped, sorted, totalled; CSV and Excel
 2. **Sections, line weights, hatches** (started)
    - [x] Cut geometry with weights and hatches
+   - [x] Level of detail per view: coarse, medium, fine
+   - [x] Thin lines per view, on screen only: PDF export always uses the real weights
    - [x] View depth strip for plans, with "why is it hidden"
    - [ ] Placing and moving sections
    - [ ] What lies beyond the cut (hidden lines)

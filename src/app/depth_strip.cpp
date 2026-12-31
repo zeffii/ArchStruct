@@ -95,7 +95,7 @@ void drawDepthStrip(App& app, const PlanView& plan, PlanState& state, ImVec2 siz
   Canvas& c = strip.canvas;
   const bool hovered = c.begin("section", {size.x, height}, theme::kPaper);
   ImDrawList* d = ImGui::GetWindowDrawList();
-  const PreparedDrawing section = prepare(drawSection(app.model(), app.building(), planeOf(strip)), app.model(), {plan.scale, false});
+  const PreparedDrawing section = prepare(drawSection(app.shapes(Detail::Fine), planeOf(strip)), app.model(), {plan.scale, false});
   double h[kRangeLines];
   for (int i = 0; i < kRangeLines; ++i) h[i] = heightOf(app.model(), plan.range, static_cast<RangeLine>(i));
   if (!c.fitted) {

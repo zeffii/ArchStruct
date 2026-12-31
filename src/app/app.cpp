@@ -15,6 +15,8 @@ void App::lookAtProject() {
   wallTool = {};
   for (const Buildup& b : model().buildups)
     if (b.kind == BuildupKind::Wall && (wallTool.buildup == kNone || b.name == "Block partition")) wallTool.buildup = b.id;
+  activeView = currentPlan;
+  thinViews.clear();
   plans.clear();
   sections.clear();
   tool = Tool::Select;
@@ -35,6 +37,19 @@ const Building& App::building() {
     buildingVersion_ = history.version();
   }
   return building_;
+}
+
+Shapes App::shapes(Detail detail) {
+  if (detail != Detail::Fine && massesVersion_ != history.version()) {
+    masses_ = massesOf(model());
+    massesVersion_ = history.version();
+  }
+  return {model(), building(), detail == Detail::Fine ? nullptr : &masses_};
+}
+
+void App::toggleThin(Id view) {
+  if (view == kNone) return;
+  if (!thinViews.erase(view)) thinViews.insert(view);
 }
 
 void App::setTool(Tool t) {
@@ -119,7 +134,7 @@ static void handleKeys(App& app) {
   if (pressed(ImGuiKey_W)) app.setTool(Tool::Wall);
   if (pressed(ImGuiKey_N)) app.setTool(Tool::Window);
   if (pressed(ImGuiKey_D)) app.setTool(Tool::Door);
-  if (pressed(ImGuiKey_T)) app.thinLines = !app.thinLines;
+  if (pressed(ImGuiKey_T)) app.toggleThin(app.activeView);
 }
 
 void drawApp(App& app) {

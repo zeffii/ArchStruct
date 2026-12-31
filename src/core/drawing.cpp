@@ -10,12 +10,28 @@ constexpr LineStyle kBelow{0.25}, kBeyond{0.13, Dash::Solid, {130, 130, 130}}, k
 
 void append(Region& to, const Region& from) { to.insert(to.end(), from.begin(), from.end()); }
 
+// Everything one drawing cuts through. Windows and doors are kept apart: they are drawn in full at every level of detail.
+struct CutRegions { std::map<Id, Region> building, openings; };
+
 // Same material merges, so no line is left between two pieces of block.
-void addCutAreas(const Model& m, std::map<Id, Region>& byMaterial, Drawing& d) {
+void addAreas(const Model& m, std::map<Id, Region>& byMaterial, bool flat, bool outlined, Drawing& d) {
   for (auto& [id, region] : byMaterial) {
     const Material* material = find(m.materials, id);
-    d.areas.push_back({unite(region), true, id, {material ? material->cutWeight : 0.25}});
+    d.areas.push_back({unite(region), true, id, {outlined ? (material ? material->cutWeight : 0.25) : 0}, flat});
   }
+}
+
+// `outline`: one line around these instead of a line around every layer (medium detail).
+void addCut(const Model& m, CutRegions& cut, bool flat, CutRegions* outline, Drawing& d) {
+  Region all;
+  if (outline) {
+    for (const auto& [id, region] : outline->building) append(all, region);
+    all = unite(all);
+    d.areas.push_back({all, true, kNone, {0}});   // plain paper first, so nothing lower down shows through a cavity
+  }
+  addAreas(m, cut.building, flat, !outline, d);
+  if (outline) d.areas.push_back({all, false, kNone, {0.5}});
+  addAreas(m, cut.openings, flat, true, d);
 }
 
 void addDoorSwing(const Model& m, const Opening& o, Drawing& d) {
@@ -36,21 +52,30 @@ void addDoorSwing(const Model& m, const Opening& o, Drawing& d) {
 
 }  // namespace
 
-Drawing drawPlan(const Model& m, const Building& b, const ViewRange& range) {
-  const double cut = heightOf(m, range, RangeLine::Cut);
+static CutRegions cutByPlan(const Model& m, const Building& b, const ViewRange& range) {
+  CutRegions cut;
+  for (const Solid& s : b.solids) {
+    if (zoneOf(m, range, s.bottom, s.top) != Zone::Cut) continue;
+    const Opening* opening = find(m.openings, s.element);
+    if (opening && opening->kind == OpeningKind::Door) continue;   // drawn open, by its swing
+    append((opening ? cut.openings : cut.building)[s.material], s.region);
+  }
+  return cut;
+}
+
+Drawing drawPlan(const Shapes& shapes, const ViewRange& range, Detail detail) {
+  if (!shapes.masses) detail = Detail::Fine;
+  const bool coarse = detail == Detail::Coarse;
+  const Model& m = coarse ? shapes.masses->model : shapes.model;
+  const Building& b = coarse ? shapes.masses->building : shapes.layers;
+  const double cutHeight = heightOf(m, range, RangeLine::Cut);
   Drawing d;
-  std::map<Id, Region> cutByMaterial;
   struct Seen { double top; Id element; Region region; Zone zone; };
   std::vector<Seen> below;
   std::map<Id, Region> overhead;
-
   for (const Solid& s : b.solids) {
-    const Opening* opening = find(m.openings, s.element);
-    const bool door = opening && opening->kind == OpeningKind::Door;
     const Zone zone = zoneOf(m, range, s.bottom, s.top);
-    if (zone == Zone::Cut) {
-      if (!door) append(cutByMaterial[s.material], s.region);   // a door is drawn open, by its swing
-    } else if (zone == Zone::Below || zone == Zone::Beyond) {
+    if (zone == Zone::Below || zone == Zone::Beyond) {
       // Layers with their tops at the same height are seen as one surface.
       const auto same = std::find_if(below.begin(), below.end(), [&](const Seen& x) { return x.element == s.element && x.top == s.top; });
       if (same == below.end()) below.push_back({s.top, s.element, s.region, zone});
@@ -58,12 +83,15 @@ Drawing drawPlan(const Model& m, const Building& b, const ViewRange& range) {
     } else if (zone == Zone::Overhead) {
       // Only whole elements: the strip of wall over a window is not worth a dashed box.
       const auto extent = extentOf(m, s.element);
-      if (extent && extent->bottom > cut && !opening) append(overhead[s.element], s.region);
+      if (extent && extent->bottom > cutHeight && !find(m.openings, s.element)) append(overhead[s.element], s.region);
     }
   }
   std::stable_sort(below.begin(), below.end(), [](const Seen& x, const Seen& y) { return x.top < y.top; });
   for (const Seen& s : below) d.areas.push_back({unite(s.region), true, kNone, s.zone == Zone::Below ? kBelow : kBeyond});
-  addCutAreas(m, cutByMaterial, d);
+
+  CutRegions cut = cutByPlan(m, b, range), outline;
+  if (detail == Detail::Medium) outline = cutByPlan(shapes.masses->model, shapes.masses->building, range);
+  addCut(m, cut, detail != Detail::Fine, detail == Detail::Medium ? &outline : nullptr, d);
   for (const auto& [element, region] : overhead) d.areas.push_back({unite(region), false, kNone, kOverhead});
 
   for (const Opening& o : m.openings) {
@@ -73,15 +101,24 @@ Drawing drawPlan(const Model& m, const Building& b, const ViewRange& range) {
   return d;
 }
 
-Drawing drawSection(const Model& m, const Building& b, const Line& plane) {
+static CutRegions cutBySection(const Model& m, const Building& b, const Line& plane) {
   // A hair to one side, so a plane lying exactly on a face still gives a clean answer.
   const Line nudged{plane.point + leftOf(plane.direction) * 0.0137, plane.direction};
-  std::map<Id, Region> byMaterial;
+  CutRegions cut;
   for (const Solid& s : b.solids)
     for (const auto& [from, to] : stretchesInside(s.region, nudged))
-      append(byMaterial[s.material], polygon({{from, s.bottom}, {to, s.bottom}, {to, s.top}, {from, s.top}}));
+      append((find(m.openings, s.element) ? cut.openings : cut.building)[s.material], polygon({{from, s.bottom}, {to, s.bottom}, {to, s.top}, {from, s.top}}));
+  return cut;
+}
+
+Drawing drawSection(const Shapes& shapes, const Line& plane, Detail detail) {
+  if (!shapes.masses) detail = Detail::Fine;
+  const bool coarse = detail == Detail::Coarse;
+  const Model& m = coarse ? shapes.masses->model : shapes.model;
+  CutRegions cut = cutBySection(m, coarse ? shapes.masses->building : shapes.layers, plane), outline;
+  if (detail == Detail::Medium) outline = cutBySection(shapes.masses->model, shapes.masses->building, plane);
   Drawing d;
-  addCutAreas(m, byMaterial, d);
+  addCut(m, cut, detail != Detail::Fine, detail == Detail::Medium ? &outline : nullptr, d);
   return d;
 }
 

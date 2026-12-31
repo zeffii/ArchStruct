@@ -60,8 +60,8 @@ PreparedDrawing prepare(const Drawing& d, const Model& m, const DrawOptions& opt
       const Material* material = find(m.materials, area.hatchMaterial);
       p.fill = toImU32(theme::kPaperColour);
       if (material) {
-        p.fill = material->cutHatch == Hatch::Solid ? toImU32(material->colour) : blend(material->colour, theme::kPaperColour, 0.45);
-        if (options.hatches)
+        p.fill = area.flat || material->cutHatch == Hatch::Solid ? toImU32(material->colour) : blend(material->colour, theme::kPaperColour, 0.45);
+        if (options.hatches && !area.flat)
           for (const HatchFamily& f : familiesOf(material->cutHatch)) addHatchLines(area.region, f, options.scale, p.hatch);
       }
     }

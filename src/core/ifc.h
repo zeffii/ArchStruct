@@ -25,6 +25,7 @@ inline constexpr const char* kPlan = "ArchStruct_Plan";
 inline constexpr const char* kSection = "ArchStruct_Section";
 inline constexpr const char* kFunctions[] = {"LoadBearing", "Insulation", "Cavity", "Membrane", "Board", "Finish"};   // in the order of Function
 inline constexpr const char* kHatches[] = {"None", "Diagonal", "Crossed", "Speckle", "Grain", "Solid"};               // in the order of Hatch
+inline constexpr const char* kDetails[] = {"Coarse", "Medium", "Fine"};                                                  // in the order of Detail
 }  // namespace ifc
 
 }  // namespace archstruct
