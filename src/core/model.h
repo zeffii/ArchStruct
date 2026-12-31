@@ -102,6 +102,7 @@ struct Model {
   std::vector<Slab> slabs;
   std::vector<PlanView> plans;
   std::vector<SectionView> sections;
+  std::vector<RangePreset> presets;   // view depths to choose from, on any floor
   Id lastId = 0;
   Id newId() { return ++lastId; }
 };

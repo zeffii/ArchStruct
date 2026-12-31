@@ -1,5 +1,10 @@
 # Changelog
 
+## 005 · 2026-12-31
+
+View depth presets above the depth strip: seven standard ones that work on any floor. Pointing at one shows it straight away,
+clicking keeps it. Heights set by hand can be saved under a name. Presets are kept in the project file. Esc closes menus and lists.
+
 ## 004 · 2026-12-31
 
 Every plan and section has a level of detail: coarse (one mass in the buildup's own colour), medium (layers as plain colours in one

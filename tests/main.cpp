@@ -150,6 +150,24 @@ static void viewRange() {
   CHECK(heightOf(m, m.plans[1].range, RangeLine::Cut) == before + 150);
 }
 
+static void viewPresets() {
+  Model m = demoHouse();
+  CHECK(m.presets.size() >= 5);
+  for (int storey : {2850, 300})   // an ordinary storey, and one lower than the presets were made for
+    for (const RangePreset& p : m.presets) {
+      m.levels[1].height = storey;
+      for (const Level& l : m.levels) {
+        const ViewRange r = rangeFrom(m, p, l.id);
+        for (int i = 1; i < kRangeLines; ++i) CHECK(heightOf(m, r, static_cast<RangeLine>(i - 1)) >= heightOf(m, r, static_cast<RangeLine>(i)));
+        CHECK(sameHeights(m, rangeFrom(m, presetFrom(m, r, l.id), l.id), r));   // saving it and using it again changes nothing
+      }
+    }
+  // "Down to the floor below" on the first floor follows the ground floor.
+  const Id first = m.levels[1].id;
+  const auto below = std::find_if(m.presets.begin(), m.presets.end(), [](const RangePreset& p) { return p.name == "Down to the floor below"; });
+  CHECK(below != m.presets.end() && rangeFrom(m, *below, first).at(RangeLine::Depth).level == m.levels[0].id);
+}
+
 // Cutting exactly at a sill, a head or a floor must still cut the walls that pass through it.
 static void cutOnAnEdgeStillCuts() {
   const Model m = demoHouse();
@@ -256,6 +274,10 @@ static std::string describe(const Model& m) {
     s += "\nplan " + p.name, name(m.levels, p.level), n(p.scale), s += nameOf(p.detail);
     for (const RangeHeight& h : p.range.lines) name(m.levels, h.level), n(h.offset);
   }
+  for (const RangePreset& p : m.presets) {
+    s += "\npreset " + p.name;
+    for (const PresetHeight& h : p.lines) n(static_cast<int>(h.from)), n(h.offset);
+  }
   for (const SectionView& x : m.sections) s += "\nsection " + x.name, n(x.start.x), n(x.start.y), n(x.end.x), n(x.end.y), n(x.scale), s += nameOf(x.detail);
   return s;
 }
@@ -270,6 +292,7 @@ static std::set<std::string> guidsOf(const Model& m) {
 static Model awkwardHouse() {
   Model m = demoHouse();
   m.name = "Teach Uí Bhriain \\ 'An Bóthar' \xF0\x9F\x8F\xA0";
+  m.presets.erase(m.presets.begin() + 1), m.presets.back().name = "Dhíon";
   m.plans[0].detail = Detail::Coarse, m.sections[0].detail = Detail::Medium, m.buildups[2].colour = {12, 200, 99};
   m.walls.push_back({m.newId(), buildupNamed(m, "Timber frame, block outer leaf"), m.levels[0].id, {12000, 1000}, {15333.3, 4217.7}, 150, 2412.5, true});
   const Id wall = m.lastId;
@@ -300,10 +323,11 @@ static void olderFilesStillOpen() {
   Model m = demoHouse();
   m.plans[0].detail = Detail::Coarse;
   std::string text = writeIfc(m, "old.ifc");
-  for (const char* gone : {"'Detail'", "'Red'"})
-    for (size_t at = 0; (at = text.find(gone, at)) != std::string::npos;) text.replace(at, std::strlen(gone), "'x'");
+  for (const char* gone : {"'Detail'", "'Red'", "'ArchStruct_ViewPreset"})
+    for (size_t at = 0; (at = text.find(gone, at)) != std::string::npos;) text.replace(at, std::strlen(gone), std::string(gone).back() == '\'' ? "'x'" : "'x");
   const ReadResult r = readIfc(text);
   CHECK(r.error.empty() && r.model.plans.size() == 2);
+  CHECK(r.model.presets.size() == standardPresets().size());
   for (const PlanView& p : r.model.plans) CHECK(p.detail == Detail::Fine);
 }
 
@@ -346,6 +370,7 @@ int main(int count, char** arguments) {
   openingsMakeHoles();
   sectionShowsTrueThicknesses();
   viewRange();
+  viewPresets();
   cutOnAnEdgeStillCuts();
   levelsOfDetail();
   hatchStaysInside();

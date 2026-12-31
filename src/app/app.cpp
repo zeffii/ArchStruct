@@ -107,7 +107,11 @@ static void layOutPanels(const App& app, ImGuiID space) {
 static void handleKeys(App& app) {
   const ImGuiIO& io = ImGui::GetIO();
   const auto pressed = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };
-  if (ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel)) return;
+  if (ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel)) {
+    // Esc closes a menu or list, as everywhere in Windows. Questions (modal) answer to Esc themselves.
+    if (pressed(ImGuiKey_Escape) && !ImGui::GetTopMostPopupModal()) ImGui::ClosePopupToLevel(0, true);
+    return;
+  }
   // Saving works while a box is being typed in: the box is left first, so what was typed is saved too.
   static int saveIn = 0;
   static bool saveAs = false;

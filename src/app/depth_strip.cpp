@@ -72,16 +72,79 @@ void drawHeightTable(App& app, const PlanView& plan, float width) {
   ImGui::EndTable();
 }
 
+// The preset list. Pointing at a preset tries it out in the plan and the strip straight away; clicking keeps it, and
+// moving away or closing the list puts back what was there.
+void drawPresets(App& app, const PlanView& plan, float width) {
+  static Id triedPlan = kNone, tried = kNone;   // what is being tried out, as an unfinished drag in the history
+  static char name[80] = "";
+  const auto stopTrying = [&](bool keep) {
+    if (tried != kNone) keep ? app.history.finishDrag() : app.history.cancelDrag();
+    triedPlan = tried = kNone;
+  };
+  // Copies, because trying one out replaces the model.
+  const std::vector<RangePreset> presets = app.model().presets;
+  Id current = kNone;
+  std::string title = "Custom view depth";
+  for (const RangePreset& p : presets)
+    if (current == kNone && sameHeights(app.model(), rangeFrom(app.model(), p, plan.level), plan.range)) current = p.id, title = p.name;
+
+  ImGui::SetNextItemWidth(width);
+  if (!ImGui::BeginCombo("##preset", title.c_str(), ImGuiComboFlags_HeightLargest)) {
+    if (triedPlan == plan.id) stopTrying(false);
+    return;
+  }
+  static Id before = kNone;   // the preset in use before anything was tried out: the row at the bottom is about that one
+  static std::string beforeName;
+  if (ImGui::IsWindowAppearing()) name[0] = 0;
+  if (tried == kNone) before = current, beforeName = title;
+  const RangePreset* pointed = nullptr;
+  bool clicked = false;
+  for (const RangePreset& p : presets) {
+    ImGui::PushID(p.id);
+    clicked |= ImGui::Selectable(p.name.c_str(), p.id == current);
+    if (ImGui::IsItemHovered()) pointed = &p;
+    ImGui::PopID();
+  }
+  if (pointed && pointed->id != tried) {
+    stopTrying(false);
+    if (!sameHeights(app.model(), rangeFrom(app.model(), *pointed, plan.level), find(app.model().plans, plan.id)->range)) {
+      app.history.beginDrag("View depth: " + pointed->name);
+      app.history.preview([&](Model& m) { find(m.plans, plan.id)->range = rangeFrom(m, *pointed, plan.level); });
+      triedPlan = plan.id, tried = pointed->id;
+    }
+  } else if (!pointed) stopTrying(false);
+  if (clicked) stopTrying(true);
+
+  ImGui::Separator();
+  if (before == kNone) {   // heights set by hand can be kept under a name
+    ImGui::SetNextItemWidth(ImGui::GetFontSize() * 11);
+    const bool entered = ImGui::InputTextWithHint("##name", "Name for these heights", name, sizeof name, ImGuiInputTextFlags_EnterReturnsTrue);
+    ImGui::SameLine();
+    if ((ImGui::Button("Save") || entered) && name[0]) {
+      app.history.edit("Save view depth preset", [&](Model& m) {
+        const PlanView* p = find(m.plans, plan.id);
+        RangePreset made = presetFrom(m, p->range, p->level);
+        made.id = m.newId(), made.name = name;
+        m.presets.push_back(made);
+      });
+      ImGui::CloseCurrentPopup();
+    }
+  } else if (ImGui::Button(("Remove \"" + beforeName + "\" from the list").c_str())) {
+    app.history.edit("Remove view depth preset", [&](Model& m) { std::erase_if(m.presets, [&](const RangePreset& p) { return p.id == before; }); });
+    ImGui::CloseCurrentPopup();
+  }
+  ImGui::EndCombo();
+}
+
 }  // namespace
 
 void drawDepthStrip(App& app, const PlanView& plan, PlanState& state, ImVec2 size) {
   StripState& strip = state.strip;
   ImGui::BeginChild("strip", size);
-  ImGui::AlignTextToFramePadding();
-  ImGui::TextUnformatted("View depth");
-  ImGui::SameLine();
   const char* turn = strip.alongX ? "Looks along x" : "Looks along y";
-  ImGui::SetCursorPosX(size.x - ImGui::CalcTextSize(turn).x - ImGui::GetStyle().FramePadding.x * 2);
+  const float turnWidth = ImGui::CalcTextSize(turn).x + ImGui::GetStyle().FramePadding.x * 2;
+  drawPresets(app, plan, size.x - turnWidth - ImGui::GetStyle().ItemSpacing.x);
+  ImGui::SameLine();
   if (ImGui::Button(turn)) {
     const Vec2 middle = state.canvas.centre;
     strip.alongX = !strip.alongX;

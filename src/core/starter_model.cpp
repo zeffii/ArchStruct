@@ -63,12 +63,10 @@ Model emptyProject() {
   for (size_t i = 0; i < m.buildups.size(); ++i) m.buildups[i].colour = colours[i];
 
   m.levels = {{m.newId(), "Ground floor", 0}, {m.newId(), "First floor", 2850}, {m.newId(), "Roof", 5700}};
+  for (RangePreset p : standardPresets()) p.id = m.newId(), m.presets.push_back(p);
   for (int i = 0; i < 2; ++i) {
     PlanView p{m.newId(), m.levels[i].name + " plan", m.levels[i].id, 50, {}};
-    p.range.at(RangeLine::Top) = {m.levels[i].id, 2300};
-    p.range.at(RangeLine::Cut) = {m.levels[i].id, 1200};
-    p.range.at(RangeLine::Bottom) = {m.levels[i].id, -50};
-    p.range.at(RangeLine::Depth) = {m.levels[i].id, -500};
+    p.range = rangeFrom(m, m.presets.front(), p.level);
     m.plans.push_back(p);
   }
   m.sections.push_back({m.newId(), "Section A", {-1200, 3000}, {10200, 3000}, 50});

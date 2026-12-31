@@ -26,6 +26,7 @@ class IfcReader {
       m_.guid = textAt(*p, 0), m_.name = textAt(*p, 2);
     } else throw step::Error("There is no project in this file.");
     m_.session = newSession();
+    presets(first("IFCPROJECT")->id);
     levels();
     materials();
     buildups();
@@ -140,6 +141,22 @@ class IfcReader {
   }
 
   // ---- The model
+  void presets(int project) {
+    for (const auto& [set, values] : sets_[project]) {
+      if (!set.starts_with(ifc::kPreset)) continue;
+      RangePreset p;
+      p.id = m_.newId();
+      p.name = label(project, set.c_str(), "Name");
+      for (int i = 0; i < kRangeLines; ++i) {
+        const std::string line = nameOf(static_cast<RangeLine>(i));
+        p.lines[i] = {static_cast<From>(indexIn(ifc::kFrom, label(project, set.c_str(), line + "From"))), number(project, set.c_str(), line + "Offset", 0)};
+      }
+      m_.presets.push_back(p);
+    }
+    if (!m_.presets.empty()) return;
+    for (RangePreset p : standardPresets()) p.id = m_.newId(), m_.presets.push_back(p);   // a file from before there were presets
+  }
+
   void levels() {
     for (const Entity* e : all("IFCBUILDINGSTOREY")) {
       m_.levels.push_back({m_.newId(), textAt(*e, 2), numberAt(*e, 9), textAt(*e, 0)});

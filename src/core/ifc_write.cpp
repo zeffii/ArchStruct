@@ -135,6 +135,16 @@ class IfcWriter {
     const std::string g = m_.guid.empty() ? guidFrom(m_.session) : m_.guid;
     const int p = w_.add("IFCPROJECT", {text(g), none, text(m_.name), none, none, none, none, list({ref(world)}), ref(w_.add("IFCUNITASSIGNMENT", {list(units)}))});
     define(g, p, properties(g, ifc::kProject, {property("Format", "IFCINTEGER", "1")}), "properties");
+    for (size_t i = 0; i < m_.presets.size(); ++i) {
+      const std::string set = ifc::kPreset + std::to_string(1000 + i);   // so that sorting by name keeps the order
+      Values v{label("Name", m_.presets[i].name)};
+      for (int k = 0; k < kRangeLines; ++k) {
+        const std::string line = nameOf(static_cast<RangeLine>(k));
+        v.push_back(label(line + "From", ifc::kFrom[static_cast<int>(m_.presets[i].lines[k].from)]));
+        v.push_back(mm(line + "Offset", m_.presets[i].lines[k].offset));
+      }
+      define(g, p, properties(g, set.c_str(), v), (set + "/properties").c_str());
+    }
     const int sitePlace = placed(0, 0, 0, 0), buildingPlace = placed(sitePlace, 0, 0, 0);
     const int site = w_.add("IFCSITE", {related(g, "site"), none, text("Site"), none, none, ref(sitePlace), none, none, ".ELEMENT.", none, none, none, none, none});
     const int building = w_.add("IFCBUILDING", {related(g, "building"), none, text("Building"), none, none, ref(buildingPlace), none, none, ".ELEMENT.", none, none, none});

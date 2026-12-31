@@ -11,6 +11,7 @@
 // Each height can hang from any level, so it moves with that level.
 #pragma once
 #include <string>
+#include <vector>
 
 namespace archstruct {
 struct Model;
@@ -27,6 +28,16 @@ const char* nameOf(RangeLine l);
 double heightOf(const Model& m, const ViewRange& r, RangeLine l);
 // Moves one line to an absolute height, pushing the others along where needed so the order always holds.
 void moveLine(const Model& m, ViewRange& r, RangeLine l, double height);
+
+// A named set of the four heights that works on any floor: each one is measured from the plan's own level, or from the
+// level above or below it.
+enum class From { ThisLevel, LevelAbove, LevelBelow };
+struct PresetHeight { From from = From::ThisLevel; double offset = 0; };
+struct RangePreset { int id = 0; std::string name; PresetHeight lines[kRangeLines]; };
+std::vector<RangePreset> standardPresets();   // what a new project starts with (ids still to be given)
+ViewRange rangeFrom(const Model& m, const RangePreset& p, int level);
+RangePreset presetFrom(const Model& m, const ViewRange& r, int level);
+bool sameHeights(const Model& m, const ViewRange& a, const ViewRange& b);
 
 enum class Zone { Hidden, Overhead, Cut, Below, Beyond };
 const char* nameOf(Zone z);

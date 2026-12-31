@@ -32,12 +32,13 @@
    - [ ] Floors and partitions that follow the walls they meet
    - [ ] Grids, beams and columns, drawing floors, pitched roofs
    - [ ] Survey offset and rotation
-   - [ ] Schedule engine: any class, grouped, sorted, totalled; CSV and Excel
+   - [ ] Properties, schedules and tags, with Python formulas and labels ([SCHEDULES_AND_TAGS.md](SCHEDULES_AND_TAGS.md)); CSV and Excel
 2. **Sections, line weights, hatches** (started)
    - [x] Cut geometry with weights and hatches
    - [x] Level of detail per view: coarse, medium, fine
    - [x] Thin lines per view, on screen only: PDF export always uses the real weights
    - [x] View depth strip for plans, with "why is it hidden"
+   - [x] View depth presets that work on any floor
    - [ ] Placing and moving sections
    - [ ] What lies beyond the cut (hidden lines)
    - [ ] Style overrides: class and material, view template, depth zone, filter, single object

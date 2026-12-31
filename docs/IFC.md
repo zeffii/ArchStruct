@@ -11,6 +11,7 @@ ArchStruct saves IFC4, and the IFC file is the whole project. Nothing is kept be
 | Wall | `IfcWall`: placed at its start along its line, `Axis` line, one body per layer with the joins worked out, height in `Qto_WallBaseQuantities`, side in the layer set usage |
 | Floor, flat roof | `IfcSlab`: `FootPrint` line and one body per layer |
 | Window, door | `IfcOpeningElement` that voids the wall, filled by an `IfcWindow` or `IfcDoor` |
+| View depth presets | `ArchStruct_ViewPreset1000` and up, on the project |
 | Plan, section | `IfcAnnotation` with `ArchStruct_Plan` (scale, detail and the four view heights) or `ArchStruct_Section` |
 
 - **Bodies are only for other programs.** ArchStruct reads the lines, numbers and buildups, and works the bodies out again.
